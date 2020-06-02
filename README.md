@@ -1,0 +1,2 @@
+# probabilistic_epidemic_forecasting
+Projet d'inférence épidémiologique
