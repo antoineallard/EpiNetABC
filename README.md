@@ -9,7 +9,7 @@ Basé sur __https://github.com/jriou/wcov__.
 Permet de faire une estimation de la taille finale de l'épidémie
 
 ## simulation_launcher.py
-Permet de lancer en quelques lignes de code des simulations et projections utilisant les deux autres scripts ci-hauts mentionnés, sauvegarde les résultats __~/../Epidemic_forecasting_data/simulation_[DATETIME].txt__ et le dictionnaire de configuration __\~/../Epidemic_forecasting_data/configuration.pickle__
+Permet de lancer en quelques lignes de code des simulations et projections utilisant les deux autres scripts ci-hauts mentionnés, sauvegarde les résultats __\~/../Epidemic_forecasting_data/simulation_[DATETIME].txt__ et le dictionnaire de configuration __\~/../Epidemic_forecasting_data/configuration.pickle__
 
 ## analysis.py
 Permet de faire des graphiques. 
