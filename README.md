@@ -3,7 +3,6 @@ Projet d'inférence épidémiologique
 
 ## simulation.py
 Code principal pour la construction de la classe Simulation, cette dernière permettant de calculer une trajectoire épidémiologique sur une période donnée et ce, pour des couples de variables R_0, k et sigma.
-\n
 Basé sur __https://github.com/jriou/wcov__.
 
 ## projection.py
