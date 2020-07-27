@@ -7,7 +7,8 @@ import numpy as np
 from tqdm import tqdm
 from scipy.stats import nbinom, gamma
 
-from projection import iterate_over_dataframe
+from beyond_R0_projection import iterate_beyond_R0_final_size_projection_over_dataframe
+from correlation_projection import iterate_heterogenity_final_size_projection_over_dataframe
 
 
 def expandgrid(*itrs, lst_var):
@@ -86,8 +87,12 @@ class Simulation:
         for i, key in enumerate(self.variable_couples.keys()):
             self.dataframe.insert(i, key, self.variable_couples[key])
 
-    def run_final_size_projection(self):
-        self.dataframe = iterate_over_dataframe(self.dataframe)
+    def run_final_size_beyond_R0_projection(self):
+        self.dataframe = iterate_beyond_R0_final_size_projection_over_dataframe(self.dataframe)
+
+    def run_final_size_heterogenity_directed_projection(self):
+        a_values = [0.0, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0]
+        self.dataframe = iterate_heterogenity_final_size_projection_over_dataframe(self.dataframe, a_values)
 
     def save_configuration(self):
         with open('{}/configuration.pickle'.format(self.path), 'wb') as handle:
