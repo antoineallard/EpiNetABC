@@ -1,5 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
+from tqdm import tqdm
 
 
 def relaxation_method(func, u_0):
@@ -50,7 +51,7 @@ def compute_mean_degree(PGF_func):
 
 def compute_u_in(a, mean_degree, G_in, G_out, dG_out):
     def u_in_func(u, _a=a, _mean_degree=mean_degree):
-        result = a * (G_in(u)/G_out(u))**(1-a) * (dG_out(u)/_mean_degree) + (1-a) * (G_out(u)/G_in(u))**a * G_in(u)
+        result = a * u * (G_in(u)/G_out(u))**(1-a) * (dG_out(u)/_mean_degree) + (1-a) * (G_out(u)/G_in(u))**a * G_in(u)
         return result
     u = relaxation_method(func=u_in_func, u_0=np.random.uniform(0,1))
     return u
@@ -134,7 +135,7 @@ def iterate_heterogenity_final_size_projection_over_dataframe(dataframe, correla
     final_size_estimations_Poiss_Poiss = []
     final_size_estimations_Poiss_NBinom = []
 
-    for row in dataframe.itertuples():
+    for row in tqdm(dataframe.itertuples()):
         z = row[1]  # actually R0
         k = row[2]
         row_result_P_P = []

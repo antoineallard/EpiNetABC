@@ -1,0 +1,194 @@
+import os
+import itertools
+import pickle
+import datetime
+import pandas as pd
+import numpy as np
+from tqdm import tqdm
+from scipy.stats import nbinom, gamma, norm
+
+from beyond_R0_projection import iterate_beyond_R0_final_size_projection_over_dataframe
+from correlation_projection import iterate_heterogenity_final_size_projection_over_dataframe
+from data_viewer import load_ebola_dataframes, get_epicurve_dictionnary
+
+epicuvre_dictionnary = get_epicurve_dictionnary(load_ebola_dataframes()[0])
+
+
+def expandgrid(*itrs, lst_var):
+    product = list(itertools.product(*itrs))
+    return {'{}'.format(lst_var[i]): [x[i] for x in product] for i in range(len(itrs))}
+
+
+def selected_within_stat_distance_simulation(simulation_array, rel_tolerance, epi_dict=epicuvre_dictionnary):
+    ebola_epicurve = np.array([[epi_dict[key] for key in epi_dict.keys()][:90], ]*simulation_array.shape[0])
+    mean_rel_diff_vector = np.mean(np.multiply(np.abs(simulation_array[:, 3:] - ebola_epicurve), 1/ebola_epicurve), axis=1)
+    selection_vector = mean_rel_diff_vector < rel_tolerance
+    return selection_vector
+
+
+class InvalidDistribution(Exception):
+    def __init__(self, variable, ):
+        self.variable = variable
+        self.message = 'This variable does not have been assigned a valid distribution: ' + variable
+        super().__init__(self.message)
+
+
+class Simulation:
+
+    def __init__(self):
+        self.seed = None                # Number of initial cases
+        self.max_cases = None           # Maximum number of cases
+        self.max_time = None            # Maximum time of the simulation
+        self.variable_couples = {}     # Dictionnary containing all the variable couple
+        self.n_simulation = None
+        self.configuration = None
+        self.pure_random_configuration = False
+        self.rel_tol = None
+
+        self.gamma_shape = None         # Shape of the gamma distributed time interval between transmission
+        self.temporary_data_array = None
+        self.dataframe = None
+        self.path = "../Epidemic_forecasting_data/simulation_{}".format(str(datetime.datetime.now())[0:19].replace(":", "_"))
+        os.makedirs(self.path)
+
+    def set_recombinatory_configuration(self, config: dict):
+
+        #R_0 = np.arange(config['R0']['start'], config['R0']['stop'], config['R0']['step'])
+        #k = 10 ** np.linspace(np.log10(config['k']['start']), np.log10(config['k']['stop']), num=config['k']['num'])
+        #sigma = np.arange(config['sigma']['start'], config['sigma']['stop'], config['sigma']['step'])
+
+        R_0 = gamma.rvs(1.5, size=1000)
+        k = np.random.uniform(0, 1, 10)
+        sigma = np.random.uniform(12, 25, 10)
+
+        self.variable_couples = expandgrid(R_0, k, sigma, lst_var=['R0', 'k', 'sigma'])
+        self.seed = config['seed']
+        self.max_cases = config['max_cases']
+        self.max_time = config['max_time']
+        self.gamma_shape = config['gamma_shape']
+        self.n_simulation = len(self.variable_couples['R0'])
+        self.rel_tol = config['rel_tol']
+        self.configuration = config
+
+    def set_pure_random_configuration(self, config: dict):
+        self.pure_random_configuration = True
+        self.seed = config['seed']
+        self.max_cases = config['max_cases']
+        self.max_time = config['max_time']
+        self.gamma_shape = config['gamma_shape']
+        self.n_simulation = config['N_simulations']
+        self.rel_tol = config['rel_tol']
+        self.configuration = config
+
+        self.draw_variables()
+
+    def draw_variables(self, N=10000):
+        if self.configuration['R0']['distribution'] == 'gamma':
+            self.variable_couples['R0'] = gamma.rvs(a=self.configuration['R0']['gamma']['a'],
+                                                    scale=self.configuration['R0']['gamma']['b'], size=N)
+        elif self.configuration['R0']['distribution'] == 'normal':
+            self.variable_couples['R0'] = np.abs(norm.rvs(loc=self.configuration['R0']['normal']['mean'],
+                                                    scale=self.configuration['R0']['normal']['std'], size=N))
+        else:
+            raise InvalidDistribution('R0')
+        if self.configuration['k']['distribution'] == 'uniform':
+            self.variable_couples['k'] = np.random.uniform(low=self.configuration['k']['uniform']['low'],
+                                                           high=self.configuration['k']['uniform']['high'], size=N)
+        elif self.configuration['k']['distribution'] == 'normal':
+            self.variable_couples['k'] = np.abs(norm.rvs(loc=self.configuration['k']['normal']['mean'],
+                                                    scale=self.configuration['k']['normal']['std'], size=N))
+        else:
+            raise InvalidDistribution('k')
+        if self.configuration['sigma']['distribution'] == 'uniform':
+            self.variable_couples['sigma'] = np.random.uniform(low=self.configuration['sigma']['uniform']['low'],
+                                                               high=self.configuration['sigma']['uniform']['high'], size=N)
+
+    def run_simulation(self):
+        # create temporary array for result storing
+        self.temporary_data_array = np.zeros((10000, self.max_time+3), dtype=np.float32)
+        i = 0
+        for simulation in tqdm(range(self.n_simulation)):
+            # initialize
+            if self.pure_random_configuration:
+                it_R0 = self.variable_couples['R0'][i]
+                it_k = self.variable_couples['k'][i]
+                it_sigma = self.variable_couples['sigma'][i]
+            else:
+                it_R0 = self.variable_couples['R0'][simulation]
+                it_k = self.variable_couples['k'][simulation]
+                it_sigma = self.variable_couples['sigma'][simulation]
+
+            new_cases = self.seed
+            new_wave_time = [0] * self.seed
+            times = new_wave_time
+
+            while 0 < new_cases and len(times) < self.max_cases:
+                prob_p = it_k / (it_R0 + it_k)  # Probability p
+                secondary = nbinom.rvs(n=it_k, p=prob_p,    size=new_cases)  # This vector represents the number of person newly
+                                                                            # infected by the previous iteration cases
+                rate = self.gamma_shape / it_sigma
+                transmitted_times = gamma.rvs(a=self.gamma_shape, scale=1 / rate, size=np.sum(secondary))
+
+                transmitters_times = []
+                for j, nb_receiver in enumerate(secondary):
+                    transmitters_times += [new_wave_time[j]]*nb_receiver
+
+                trans_times = np.array(transmitted_times)+np.array(transmitters_times)
+
+                t_new = list(trans_times[trans_times < self.max_time])
+                new_cases = len(t_new)-1
+                new_wave_time = t_new
+
+                times += t_new
+
+            histogram, bin_edges = np.histogram(times, bins=np.arange(self.max_time + 1))
+            epicurve = list(np.cumsum(histogram))
+
+            self.temporary_data_array[i] = [it_R0, it_k, it_sigma] + epicurve
+
+            if (i+1) % 10000 == 0 and i > 0:
+                self.compute_and_save_within_range_simulations()
+                self.save_and_reset_temporary_array()
+                if self.pure_random_configuration:
+                    self.draw_variables()
+
+                i = -1
+            i += 1
+
+        header = ['R0', 'k', 'sigma'] + ['T' + str(i) for i in range(1, self.max_time + 1)]
+        self.dataframe = pd.DataFrame(data=np.loadtxt('{}/tol_{}_within_range'
+                                                      '_simulations.txt'.format(self.path, str(self.rel_tol).replace('.', '_'))),
+                                                      columns=header)
+
+    def save_and_reset_temporary_array(self):
+        with open("{}/total_results.txt".format(self.path), "ab") as file:
+            np.savetxt(fname=file, X=self.temporary_data_array)
+        self.temporary_data_array = np.zeros((10000, self.max_time + 3), dtype=np.float16)
+
+    def compute_and_save_within_range_simulations(self):
+        selection_vector = selected_within_stat_distance_simulation(self.temporary_data_array, self.rel_tol)
+        with open("{}/tol_{}_within_range_simulations.txt".format(self.path, str(self.rel_tol).replace('.', '_')), "ab") as file:
+            np.savetxt(file, self.temporary_data_array[selection_vector, :])
+        with open('{}/explored_parameters.txt'.format(self.path), 'ab') as file:
+            np.savetxt(file, self.temporary_data_array[:, :3])
+
+    def run_final_size_beyond_R0_projection(self):
+        self.dataframe = iterate_beyond_R0_final_size_projection_over_dataframe(self.dataframe)
+
+    def run_final_size_heterogenity_directed_projection(self):
+        a_values = [0.0, 0.25, 0.5, 0.75, 1.0]
+        self.dataframe = iterate_heterogenity_final_size_projection_over_dataframe(self.dataframe, a_values)
+
+    def save_configuration(self):
+        with open('{}/configuration.pickle'.format(self.path), 'wb') as handle:
+            pickle.dump(self.configuration, handle, protocol=pickle.HIGHEST_PROTOCOL)
+
+    def save_simulation_results(self):
+        self.dataframe.to_csv(self.path+'/tol_{}_simulation_results.txt'.format(str(self.rel_tol).replace('.', '_')))
+
+
+if __name__ == "__main__":
+    print('\n')
+
+
+

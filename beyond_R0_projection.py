@@ -44,7 +44,6 @@ def calculate_G_0_prime_1(R_0, k, p_0):
 
 
 def calculate_final_size(R_0, k):
-    print('R_0', R_0, '\n', 'k', k)
     p_0 = calculate_p0(R_0=R_0, k=k)
 
     G_1 = lambda x: calculate_G_1(x=x, R_0=R_0, k=k)
