@@ -7,8 +7,11 @@ import numpy as np
 from tqdm import tqdm
 from scipy.stats import nbinom, gamma, norm
 
-from beyond_R0_projection import iterate_beyond_R0_final_size_projection_over_dataframe
-from correlation_projection import iterate_heterogenity_final_size_projection_over_dataframe
+import NetworkToolKit as ntk
+import FunctionBookshelf as fbs
+
+from undirected_projection import iterate_beyond_R0_projection_over_dataframe
+from directed_projection import iterate_heterogenity_final_size_projection_over_dataframe
 from data_viewer import load_ebola_dataframes, get_epicurve_dictionnary
 
 epicuvre_dictionnary = get_epicurve_dictionnary(load_ebola_dataframes()[0])
@@ -19,9 +22,9 @@ def expandgrid(*itrs, lst_var):
     return {'{}'.format(lst_var[i]): [x[i] for x in product] for i in range(len(itrs))}
 
 
-def selected_within_stat_distance_simulation(simulation_array, rel_tolerance, epi_dict=epicuvre_dictionnary):
-    ebola_epicurve = np.array([[epi_dict[key] for key in epi_dict.keys()][:90], ]*simulation_array.shape[0])
-    mean_rel_diff_vector = np.mean(np.multiply(np.abs(simulation_array[:, 3:] - ebola_epicurve), 1/ebola_epicurve), axis=1)
+def selected_within_stat_distance_simulation(simulation_array, rel_tolerance, simulation_lenght, epi_dict=epicuvre_dictionnary):
+    ebola_epicurve = np.array([[epi_dict[key] for key in epi_dict.keys()][:simulation_lenght], ]*simulation_array.shape[0])
+    mean_rel_diff_vector = np.multiply(np.abs(simulation_array[:, -1] - ebola_epicurve[:, -1]), 1/(ebola_epicurve[:, -1]))
     selection_vector = mean_rel_diff_vector < rel_tolerance
     return selection_vector
 
@@ -51,6 +54,7 @@ class Simulation:
         self.path = "../Epidemic_forecasting_data/simulation_{}".format(str(datetime.datetime.now())[0:19].replace(":", "_"))
         os.makedirs(self.path)
 
+
     def set_recombinatory_configuration(self, config: dict):
 
         #R_0 = np.arange(config['R0']['start'], config['R0']['stop'], config['R0']['step'])
@@ -79,43 +83,54 @@ class Simulation:
         self.n_simulation = config['N_simulations']
         self.rel_tol = config['rel_tol']
         self.configuration = config
+        if config['degree_distributions'][0] == 'NBinom':
+            self.configuration['params'] = ['R0', 'k', r'$\sigma$']
+        elif config['degree_distributions'][0] == 'PowExpcut':
+            self.configuration['params'] = [r'$\kappa$', r'$\tau$', r'$\sigma$', r'$\alpha$']
+        self.n_params = len(self.configuration['params'])
 
         self.draw_variables()
 
     def draw_variables(self, N=10000):
-        if self.configuration['R0']['distribution'] == 'gamma':
-            self.variable_couples['R0'] = gamma.rvs(a=self.configuration['R0']['gamma']['a'],
-                                                    scale=self.configuration['R0']['gamma']['b'], size=N)
-        elif self.configuration['R0']['distribution'] == 'normal':
-            self.variable_couples['R0'] = np.abs(norm.rvs(loc=self.configuration['R0']['normal']['mean'],
-                                                    scale=self.configuration['R0']['normal']['std'], size=N))
+        if self.configuration['param_A']['distribution'] == 'gamma':
+            self.variable_couples['param_A'] = gamma.rvs(a=self.configuration['param_A']['gamma']['a'],
+                                                    scale=self.configuration['param_A']['gamma']['b'], size=N)
+        elif self.configuration['param_A']['distribution'] == 'normal':
+            self.variable_couples['param_A'] = np.abs(norm.rvs(loc=self.configuration['param_A']['normal']['mean'],
+                                                    scale=self.configuration['param_A']['normal']['std'], size=N))
+        elif self.configuration['param_A']['distribution'] == 'uniform':
+            self.variable_couples['param_A'] = np.random.uniform(low=self.configuration['param_A']['uniform']['low'],
+                                                           high=self.configuration['param_A']['uniform']['high'], size=N)
         else:
-            raise InvalidDistribution('R0')
-        if self.configuration['k']['distribution'] == 'uniform':
-            self.variable_couples['k'] = np.random.uniform(low=self.configuration['k']['uniform']['low'],
-                                                           high=self.configuration['k']['uniform']['high'], size=N)
-        elif self.configuration['k']['distribution'] == 'normal':
-            self.variable_couples['k'] = np.abs(norm.rvs(loc=self.configuration['k']['normal']['mean'],
-                                                    scale=self.configuration['k']['normal']['std'], size=N))
+            raise InvalidDistribution('param_A')
+        if self.configuration['param_B']['distribution'] == 'uniform':
+            self.variable_couples['param_B'] = np.random.uniform(low=self.configuration['param_B']['uniform']['low'],
+                                                           high=self.configuration['param_B']['uniform']['high'], size=N)
+        elif self.configuration['param_B']['distribution'] == 'normal':
+            self.variable_couples['param_B'] = np.abs(norm.rvs(loc=self.configuration['param_B']['normal']['mean'],
+                                                    scale=self.configuration['param_B']['normal']['std'], size=N))
         else:
             raise InvalidDistribution('k')
         if self.configuration['sigma']['distribution'] == 'uniform':
             self.variable_couples['sigma'] = np.random.uniform(low=self.configuration['sigma']['uniform']['low'],
                                                                high=self.configuration['sigma']['uniform']['high'], size=N)
-
+        if self.configuration['alpha']['distribution'] == 'uniform':
+            self.variable_couples['alpha'] = np.random.uniform(low=self.configuration['alpha']['uniform']['low'],
+                                                               high=self.configuration['alpha']['uniform']['high'], size=N)
     def run_simulation(self):
         # create temporary array for result storing
-        self.temporary_data_array = np.zeros((10000, self.max_time+3), dtype=np.float32)
+        self.temporary_data_array = np.zeros((10000, self.max_time+self.n_params), dtype=np.float32)
         i = 0
         for simulation in tqdm(range(self.n_simulation)):
             # initialize
             if self.pure_random_configuration:
-                it_R0 = self.variable_couples['R0'][i]
-                it_k = self.variable_couples['k'][i]
+                it_param_A = self.variable_couples['param_A'][i] # R0 or kappa
+                it_param_B = self.variable_couples['param_B'][i] # dispersion k or tau
                 it_sigma = self.variable_couples['sigma'][i]
+                it_alpha = self.variable_couples['alpha'][i]
             else:
-                it_R0 = self.variable_couples['R0'][simulation]
-                it_k = self.variable_couples['k'][simulation]
+                it_param_A = self.variable_couples['param_A'][simulation]
+                it_param_B = self.variable_couples['param_B'][simulation]
                 it_sigma = self.variable_couples['sigma'][simulation]
 
             new_cases = self.seed
@@ -123,9 +138,13 @@ class Simulation:
             times = new_wave_time
 
             while 0 < new_cases and len(times) < self.max_cases:
-                prob_p = it_k / (it_R0 + it_k)  # Probability p
-                secondary = nbinom.rvs(n=it_k, p=prob_p,    size=new_cases)  # This vector represents the number of person newly
-                                                                            # infected by the previous iteration cases
+                if self.configuration['degree_distributions'][0] == 'NBinom':
+                    prob_p = it_param_B / (it_param_A + it_param_B)  # Probability p
+                    secondary = nbinom.rvs(n=it_param_B, p=prob_p, size=new_cases)  # This vector represents the number of person newly
+                                                                                # infected by the previous iteration cases
+                elif self.configuration['degree_distributions'][0] == 'PowExpcut':
+                    out_degree_distr = fbs.PowExpcut()
+                    secondary = out_degree_distr.draw_random(tau=it_param_B, kappa=it_param_A, alpha=it_alpha, size=new_cases)
                 rate = self.gamma_shape / it_sigma
                 transmitted_times = gamma.rvs(a=self.gamma_shape, scale=1 / rate, size=np.sum(secondary))
 
@@ -144,18 +163,23 @@ class Simulation:
             histogram, bin_edges = np.histogram(times, bins=np.arange(self.max_time + 1))
             epicurve = list(np.cumsum(histogram))
 
-            self.temporary_data_array[i] = [it_R0, it_k, it_sigma] + epicurve
+            if self.configuration['degree_distributions'][0] == 'NBinom':
+                self.temporary_data_array[i] = [it_param_A, it_param_B, it_sigma] + epicurve
+            elif self.configuration['degree_distributions'][0] == 'PowExpcut':
+                self.temporary_data_array[i] = [it_param_A, it_param_B, it_sigma, it_alpha] + epicurve
 
             if (i+1) % 10000 == 0 and i > 0:
+
                 self.compute_and_save_within_range_simulations()
                 self.save_and_reset_temporary_array()
+
                 if self.pure_random_configuration:
                     self.draw_variables()
 
                 i = -1
             i += 1
 
-        header = ['R0', 'k', 'sigma'] + ['T' + str(i) for i in range(1, self.max_time + 1)]
+        header = self.configuration['params'] + ['T' + str(i) for i in range(1, self.max_time + 1)]
         self.dataframe = pd.DataFrame(data=np.loadtxt('{}/tol_{}_within_range'
                                                       '_simulations.txt'.format(self.path, str(self.rel_tol).replace('.', '_'))),
                                                       columns=header)
@@ -163,21 +187,26 @@ class Simulation:
     def save_and_reset_temporary_array(self):
         with open("{}/total_results.txt".format(self.path), "ab") as file:
             np.savetxt(fname=file, X=self.temporary_data_array)
-        self.temporary_data_array = np.zeros((10000, self.max_time + 3), dtype=np.float16)
+        self.temporary_data_array = np.zeros((10000, self.max_time + self.n_params), dtype=np.float16)
 
     def compute_and_save_within_range_simulations(self):
-        selection_vector = selected_within_stat_distance_simulation(self.temporary_data_array, self.rel_tol)
+        selection_vector = selected_within_stat_distance_simulation(self.temporary_data_array, self.rel_tol, self.max_time)
         with open("{}/tol_{}_within_range_simulations.txt".format(self.path, str(self.rel_tol).replace('.', '_')), "ab") as file:
             np.savetxt(file, self.temporary_data_array[selection_vector, :])
         with open('{}/explored_parameters.txt'.format(self.path), 'ab') as file:
-            np.savetxt(file, self.temporary_data_array[:, :3])
+            np.savetxt(file, self.temporary_data_array[:, :self.n_params])
 
     def run_final_size_beyond_R0_projection(self):
-        self.dataframe = iterate_beyond_R0_final_size_projection_over_dataframe(self.dataframe)
+        header = self.configuration['params'] + ['T' + str(i) for i in range(1, self.max_time + 1)]
+        self.dataframe = pd.DataFrame(data=np.loadtxt('{}/tol_{}_within_range'
+                                                      '_simulations.txt'.format(self.path,
+                                                                                str(self.rel_tol).replace('.', '_'))),
+                                      columns=header)
+        self.dataframe = iterate_beyond_R0_projection_over_dataframe(self.dataframe, self.configuration['degree_distributions'][0])
 
     def run_final_size_heterogenity_directed_projection(self):
         a_values = [0.0, 0.25, 0.5, 0.75, 1.0]
-        self.dataframe = iterate_heterogenity_final_size_projection_over_dataframe(self.dataframe, a_values)
+        self.dataframe = iterate_heterogenity_final_size_projection_over_dataframe(self.dataframe, a_values, self.configuration)
 
     def save_configuration(self):
         with open('{}/configuration.pickle'.format(self.path), 'wb') as handle:
