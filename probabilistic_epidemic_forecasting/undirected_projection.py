@@ -1,6 +1,6 @@
 import numpy as np
 import pandas as pd
-from FunctionBookshelf import relaxation_method
+from .FunctionBookshelf import relaxation_method
 import NetworkToolKit as ntk
 
 
