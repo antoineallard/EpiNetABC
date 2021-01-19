@@ -1,8 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from tqdm import tqdm
-from FunctionBookshelf import relaxation_method
-import NetworkToolKit as ntk
+
 
 
 def compute_final_size_NBinom(a, out_distr, **kwargs):
@@ -10,7 +9,7 @@ def compute_final_size_NBinom(a, out_distr, **kwargs):
     corrected_R0 = Network.compute_corrected_R0(a=a, **kwargs)
 
     u_in_recursive_func = lambda u: Network.F_in(x=u, a=a, **kwargs)
-    u_in = relaxation_method(func=u_in_recursive_func, u_0=0.31416)
+    u_in = fbs.relaxation_method(func=u_in_recursive_func, u_0=0.31416)
     final_size = 1 - (Network.G_out(u_in, **kwargs))**a * (Network.G_in(x=u_in, **kwargs))**(1-a)
 
     return final_size, corrected_R0
@@ -21,7 +20,7 @@ def compute_final_size_Poiss(a, out_distr, **kwargs):
     corrected_R0 = Network.compute_corrected_R0(a=a, **kwargs)
 
     u_in_recursive_func = lambda u: Network.F_in(x=u, a=a, **kwargs)
-    u_in = relaxation_method(func=u_in_recursive_func, u_0=0.31416)
+    u_in = fbs.relaxation_method(func=u_in_recursive_func, u_0=0.31416)
     final_size = 1 - (Network.G_out(x=u_in, **kwargs))**a * (Network.G_in(x=u_in, **kwargs))**(1-a)
 
     return final_size, corrected_R0

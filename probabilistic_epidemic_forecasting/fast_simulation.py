@@ -6,13 +6,35 @@ import pandas as pd
 import numpy as np
 from tqdm import tqdm
 from scipy.stats import nbinom, gamma, norm
+import matplotlib.dates as mdates
+import matplotlib.pyplot as plt
 
-import NetworkToolKit as ntk
-import FunctionBookshelf as fbs
+from .undirected_projection import iterate_beyond_R0_projection_over_dataframe
+from .directed_projection import iterate_heterogenity_final_size_projection_over_dataframe
 
-from undirected_projection import iterate_beyond_R0_projection_over_dataframe
-from directed_projection import iterate_heterogenity_final_size_projection_over_dataframe
-from data_viewer import load_ebola_dataframes, get_epicurve_dictionnary
+
+def load_ebola_dataframes():
+    sheets = ["lab-confirmed_database.txt", "suspected_database.txt"]
+    path = str(os.path.dirname(__file__)) + "/../ebola_data/"
+    confirmed_df = pd.read_csv(path+sheets[0])
+    suspected_df = pd.read_csv(path+sheets[1])
+
+    return confirmed_df, suspected_df
+
+
+def get_epicurve_dictionnary(dataframe):
+    key = "Date of symptom onset "
+    time_serie_string = list(dataframe[key])
+    time_serie = mdates.datestr2num(time_serie_string)
+
+    n_bins = int(time_serie[-1] - time_serie[0])
+    histogram = plt.hist(time_serie, n_bins)
+    plt.close()
+    epicurve = np.cumsum(histogram[0])
+    epicurve_dictionnary = {}
+    for days_since_outbreak, nb_infected in zip(np.arange(n_bins), epicurve):
+        epicurve_dictionnary[days_since_outbreak] = nb_infected
+    return epicurve_dictionnary
 
 epicuvre_dictionnary = get_epicurve_dictionnary(load_ebola_dataframes()[0])
 

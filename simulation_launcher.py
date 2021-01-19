@@ -1,4 +1,4 @@
-from fast_simulation import Simulation
+from probabilistic_epidemic_forecasting import Simulation
 
 if __name__ == "__main__":
 
