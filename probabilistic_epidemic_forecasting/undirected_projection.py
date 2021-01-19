@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
-
+from .Tools import FunctionBookshelf as fbs
+from .Tools import NetworkToolKit as ntk
 
 def calculate_p0(R0, k):
     if k == 1:
@@ -32,7 +33,7 @@ def calculate_final_size(R0, k, degree_distr):
     network = ntk.Undirected(degree_distr)
     p0 = calculate_p0(R0=R0, k=k)
     G_1 = lambda x: network.G_1(x=x, R0=R0, k=k)
-    u = relaxation_method(G_1, np.random.uniform(0, 1))
+    u = fbs.relaxation_method(G_1, np.random.uniform(0, 1))
     R_infinity = 1 - calculate_G_0(x=u, R0=R0, k=k, p0=p0)
     return R_infinity
 

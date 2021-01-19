@@ -2,8 +2,8 @@ import numpy as np
 import seaborn as sns
 import matplotlib.pyplot as plt
 from tqdm import tqdm
-import FunctionBookshelf as fbs
-import NetworkToolKit as ntk
+from .Tools import FunctionBookshelf as fbs
+from .Tools import NetworkToolKit as ntk
 
 plt.rcParams.update({'font.size': 14})
 
@@ -13,22 +13,11 @@ def find_nearest(array, value):
     return idx
 
 
-def relaxation_method(func, u_0):
-    u_i = 0.141592 * np.ones(u_0.shape)
-    u = func(u_0)
-    i = 0
-    while (not np.allclose(u_i, u, rtol=1e-8, atol=1e-10)):
-        u = u_i
-        u_i = func(u)
-        i += 1
-    return u
-
-
 def compute_undirected_distribution(s_max, meta_data, **kwargs):
     network = ntk.Undirected(meta_data['degree_distributions'][0])
     z = np.exp(2 * np.pi * np.complex(0, 1) * np.arange(s_max) / s_max)
     get_H_1 = lambda _H_1: np.multiply(z, network.G_1(x=_H_1, **kwargs))
-    H_1 = relaxation_method(func=get_H_1, u_0=np.ones(s_max))
+    H_1 = fbs.relaxation_method(func=get_H_1, u_0=np.ones(s_max))
     H_0_z = np.multiply(z, network.G_0(x=H_1, **kwargs))
     return np.multiply(1/s_max, np.absolute(np.fft.fft(H_0_z)))
 
@@ -37,7 +26,7 @@ def compute_undirected_special_NBinom_distribution(R0, k, s_max, meta_data):
     network = ntk.Undirected('SpecialNBinom')
     z = np.exp(2 * np.pi * np.complex(0, 1) * np.arange(s_max) / s_max)
     get_H_1 = lambda _H_1: np.multiply(z, network.G_1(x=_H_1, R0=R0, k=k))
-    H_1 = relaxation_method(func=get_H_1, u_0=np.ones(s_max))
+    H_1 = fbs.relaxation_method(func=get_H_1, u_0=np.ones(s_max))
     H_0_z = np.multiply(z, network.G_0(x=H_1, R0=R0, k=k))
     return np.multiply(1 / s_max, np.absolute(np.fft.fft(H_0_z)))
 
@@ -48,7 +37,7 @@ def compute_directed_distribution(meta_data, s_max, **kwargs):
     a = 1.00
     z = np.exp(2 * np.pi * np.complex(0, 1) * np.arange(s_max) / s_max)
     get_h_n = lambda _h_n: np.multiply(z, network.F_out(y=_h_n, a=a, z=network.mean_degree, **kwargs))
-    h_n = relaxation_method(func=get_h_n, u_0=np.ones(s_max)*0.314159265359)
+    h_n = fbs.relaxation_method(func=get_h_n, u_0=np.ones(s_max)*0.314159265359)
     H_n_out_z = np.multiply(z, network.PGF(x=1, y=h_n, a=a, z=network.mean_degree, **kwargs))
     return np.multiply(1/s_max, np.absolute(np.fft.fft(H_n_out_z)))
 

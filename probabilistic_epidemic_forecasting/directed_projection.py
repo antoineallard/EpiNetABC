@@ -1,7 +1,8 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from tqdm import tqdm
-
+from .Tools import FunctionBookshelf as fbs
+from .Tools import NetworkToolKit as ntk
 
 
 def compute_final_size_NBinom(a, out_distr, **kwargs):
