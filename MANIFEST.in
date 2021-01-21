@@ -1,0 +1,5 @@
+include ebola_data/Ebola_SierraLeone_timeseries.ods
+include ebola_data/lab-confirmed_database.txt
+include ebola_data/suspected_database.txt
+include README.md
+include LICENSE
