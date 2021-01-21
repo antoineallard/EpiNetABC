@@ -9,8 +9,10 @@ from scipy.stats import nbinom, gamma, norm
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 
+# local imports
 from .undirected_projection import iterate_beyond_R0_projection_over_dataframe
 from .directed_projection import iterate_heterogenity_final_size_projection_over_dataframe
+from .Tools import FunctionBookshelf as fbs
 
 
 def load_ebola_dataframes():
@@ -78,7 +80,7 @@ class Simulation:
 
 
     def set_recombinatory_configuration(self, config: dict):
-
+        print('\n!!DO NOT USE RECOMBINATORY CONFIGURATION!!\n ')
         #R_0 = np.arange(config['R0']['start'], config['R0']['stop'], config['R0']['step'])
         #k = 10 ** np.linspace(np.log10(config['k']['start']), np.log10(config['k']['stop']), num=config['k']['num'])
         #sigma = np.arange(config['sigma']['start'], config['sigma']['stop'], config['sigma']['step'])
@@ -139,7 +141,7 @@ class Simulation:
         if self.configuration['alpha']['distribution'] == 'uniform':
             self.variable_couples['alpha'] = np.random.uniform(low=self.configuration['alpha']['uniform']['low'],
                                                                high=self.configuration['alpha']['uniform']['high'], size=N)
-    def run_simulation(self):
+    def run_simulations(self):
         # create temporary array for result storing
         self.temporary_data_array = np.zeros((10000, self.max_time+self.n_params), dtype=np.float32)
         i = 0
@@ -161,9 +163,9 @@ class Simulation:
 
             while 0 < new_cases and len(times) < self.max_cases:
                 if self.configuration['degree_distributions'][0] == 'NBinom':
-                    prob_p = it_param_B / (it_param_A + it_param_B)  # Probability p
+                    prob_p = it_param_B / (it_param_A + it_param_B)                 # Probability p
                     secondary = nbinom.rvs(n=it_param_B, p=prob_p, size=new_cases)  # This vector represents the number of person newly
-                                                                                # infected by the previous iteration cases
+                                                                                    # infected by the previous iteration cases
                 elif self.configuration['degree_distributions'][0] == 'PowExpcut':
                     out_degree_distr = fbs.PowExpcut()
                     secondary = out_degree_distr.draw_random(tau=it_param_B, kappa=it_param_A, alpha=it_alpha, size=new_cases)
@@ -212,10 +214,9 @@ class Simulation:
         self.temporary_data_array = np.zeros((10000, self.max_time + self.n_params), dtype=np.float16)
 
     def compute_and_save_within_range_simulations(self):
-        for max_time in [7, 15, 30, 60, 90, self.max_time]:
-            selection_vector = selected_within_stat_distance_simulation(self.temporary_data_array[:, :max_time+3], self.rel_tol, max_time)
-            with open("{}/{}_tol_{}_within_range_simulations.txt".format(self.path,max_time, str(self.rel_tol).replace('.', '_')), "ab") as file:
-                np.savetxt(file, self.temporary_data_array[selection_vector, :max_time+3])
+        selection_vector = selected_within_stat_distance_simulation(self.temporary_data_array[:, :self.max_time+3], self.rel_tol, self.max_time)
+        with open("{}/{}_tol_{}_within_range_simulations.txt".format(self.path, self.max_time, str(self.rel_tol).replace('.', '_')), "ab") as file:
+           np.savetxt(file, self.temporary_data_array[selection_vector, :self.max_time+3])
         with open('{}/explored_parameters.txt'.format(self.path), 'ab') as file:
             np.savetxt(file, self.temporary_data_array[:, :self.n_params])
 

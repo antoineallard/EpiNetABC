@@ -3,24 +3,26 @@ Python package for early epidemic paramater inference using Approximate Bayesian
 
 It can also be used to create contagion networks and evaluate the giant componant and the secondary componants.
 
-## Installation
+##Installation
 
 Download zip file and use the package manager [pip](https://pip.pypa.io/en/stable/) to install package.
 ```bash
  pip3 install [path/to/extracted/zip]
 ```
-## simulation.py
-Code principal pour la construction de la classe Simulation, cette dernière permettant de calculer une trajectoire épidémiologique sur une période donnée et ce, pour des couples de variables R_0, k et sigma.
-Basé sur __https://github.com/jriou/wcov__.
+## Usage
+(For more information, see **detailed_example.py**.)
 
-## projection.py
-Permet de faire une estimation de la taille finale de l'épidémie.
+### Configure ABC simulation
+**probabilistic_epidemic_forecasting.Simulation.set_pure_random_configuration(config_dict)**
 
-## simulation_launcher.py
-Permet de lancer en quelques lignes de code des simulations et projections utilisant les deux autres scripts ci-hauts mentionnés, sauvegarde les résultats __\~/../Epidemic_forecasting_data/simulation_DATETIME.txt__ et le dictionnaire de configuration __\~/../Epidemic_forecasting_data/configuration.pickle__
+The *config_dict* dictionnary object must a precise structure, a template can be found in **detailed_example.py**
 
-## analysis.py
-Permet de faire des graphiques. 
+\frac{1}{2}
+
+| Key      | Parameter |
+| ----------- | ----------- |
+| param_A      |    |
+| Paragraph   | Text        |
 
 ## References
 Hébert-Dufresne Laurent, Althouse Benjamin M., Scarpino Samuel V. and Allard Antoine 
