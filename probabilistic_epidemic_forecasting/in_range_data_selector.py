@@ -53,8 +53,8 @@ def get_simulation_arrays(dataframe, meta_data):
     return simulation_results_array, configuration_array, prediction_array
 
 
-def selected_within_stat_distance_simulation(simulation_array, rel_tolerance, epi_dict=epicuvre_dictionnary):
-    ebola_epicurve = np.array([[epi_dict[key] for key in epi_dict.keys()][:90], ]*simulation_array.shape[0])
+def selected_within_stat_distance_simulation(simulation_array, rel_tolerance, simulation_lenght, epi_dict=epicuvre_dictionnary):
+    ebola_epicurve = np.array([[epi_dict[key] for key in epi_dict.keys()][:simulation_lenght], ]*simulation_array.shape[0])
     mean_rel_diff_vector = np.mean(np.multiply(np.abs(simulation_array - ebola_epicurve), 1/ebola_epicurve), axis=1)
     selection_vector = mean_rel_diff_vector < rel_tolerance
     return selection_vector
@@ -86,10 +86,9 @@ def asymmetric_selector(path, up_tol, down_tol, n_eval):
     dataframe = load_dataframe(path, 0.3)
     meta_data = load_simulation_configuration(path)
     simulation, config, prediction = get_simulation_arrays(dataframe, meta_data=meta_data)
-    selection_vector = asymmetric_selected_within_meaned_stat_distance(simulation_array=simulation,
-                                                                up_tol=up_tol, down_tol=down_tol)
-    #selection_vector = asymmetric_selected_within_max_stat_distance(simulation_array=simulation, up_tol=up_tol,
-    #                                                                down_tol=down_tol, n_eval=n_eval)
+    #selection_vector = asymmetric_selected_within_meaned_stat_distance(simulation_array=simulation,
+                #                                                up_tol=up_tol, down_tol=down_tol)
+    selection_vector = asymmetric_selected_within_max_stat_distance(simulation_array=simulation, up_tol=up_tol, down_tol=down_tol, n_eval=n_eval)
     new_data_array = dataframe.to_numpy()
     new_dataframe = pd.DataFrame(new_data_array[selection_vector.astype(bool), 1:], columns=dataframe.columns[1:])
     saving_path = path+'/asy_tol_{}_simulation_results.txt'.format(str(int(up_tol*100))+str(int(down_tol*100)))

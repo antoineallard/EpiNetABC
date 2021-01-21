@@ -228,8 +228,7 @@ class Simulation:
                                       columns=header)
         self.dataframe = iterate_beyond_R0_projection_over_dataframe(self.dataframe, self.configuration['degree_distributions'][0])
 
-    def run_final_size_heterogenity_directed_projection(self):
-        a_values = [0.0, 0.25, 0.5, 0.75, 1.0]
+    def run_final_size_heterogenity_directed_projection(self, a_values):
         self.dataframe = iterate_heterogenity_final_size_projection_over_dataframe(self.dataframe, a_values, self.configuration)
 
     def save_configuration(self):

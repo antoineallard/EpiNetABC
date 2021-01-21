@@ -39,10 +39,10 @@ if __name__ == "__main__":
                    'notes': ''}
 
     experience = Simulation()
-    #experience.set_recombinatory_configuration(config_dict) do not use,
+    #experience.set_recombinatory_configuration(config_dict) do not use, outdated
     experience.set_pure_random_configuration(config_dict)
     experience.save_configuration()
     experience.run_simulations()
     #experience.run_final_size_beyond_R0_projection()
-    #experience.run_final_size_heterogenity_directed_projection()
+    #experience.run_final_size_heterogenity_directed_projection(a_values = [0.0, 0.25, 0.5, 0.75, 1.0])
     experience.save_simulation_results()

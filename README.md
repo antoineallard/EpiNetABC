@@ -1,9 +1,9 @@
 # Probabilistic Epidemic Forecasting
 Python package for early epidemic paramater inference using Approximate Bayesian Computation (ABC). 
 
-It can also be used to create contagion networks and evaluate the giant componant and the secondary componants.
+It can also be used to create contagion networks and evaluate the giant componant and the secondary componants sizes.
 
-##Installation
+## Installation
 
 Download zip file and use the package manager [pip](https://pip.pypa.io/en/stable/) to install package.
 ```bash
