@@ -1,5 +1,5 @@
 from probabilistic_epidemic_forecasting import Simulation
-print(dir(Simulation))
+
 if __name__ == "__main__":
 
     config_dict = {'param_A': {'distribution': 'uniform', # mean R0 (NBinom) or kapppa (PowExpCut)
