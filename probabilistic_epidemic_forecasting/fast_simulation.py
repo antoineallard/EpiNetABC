@@ -66,7 +66,7 @@ class Simulation:
         self.seed = None                # Number of initial cases
         self.max_cases = None           # Maximum number of cases
         self.max_time = None            # Maximum time of the simulation
-        self.variable_couples = {}     # Dictionnary containing all the variable couple
+        self.variable_couples = {}      # Dictionnary containing all the variable couple
         self.n_simulation = None
         self.configuration = None
         self.pure_random_configuration = False
@@ -142,8 +142,7 @@ class Simulation:
             self.variable_couples['alpha'] = np.random.uniform(low=self.configuration['alpha']['uniform']['low'],
                                                                high=self.configuration['alpha']['uniform']['high'], size=N)
     def run_simulations(self):
-        # create temporary array for result storing
-        self.temporary_data_array = np.zeros((10000, self.max_time+self.n_params), dtype=np.float32)
+        self.temporary_data_array = np.zeros((10000, self.max_time+self.n_params), dtype=np.float32)  # create temporary array for result storing
         i = 0
         for simulation in tqdm(range(self.n_simulation)):
             # initialize
@@ -193,7 +192,7 @@ class Simulation:
                 self.temporary_data_array[i] = [it_param_A, it_param_B, it_sigma, it_alpha] + epicurve
 
             if (i+1) % 10000 == 0 and i > 0:
-
+                # saves and reset the temporay array every 10000 simulation, to optimize simulation speed
                 self.compute_and_save_within_range_simulations()
                 self.save_and_reset_temporary_array()
 
@@ -220,7 +219,7 @@ class Simulation:
         with open('{}/explored_parameters.txt'.format(self.path), 'ab') as file:
             np.savetxt(file, self.temporary_data_array[:, :self.n_params])
 
-    def run_final_size_beyond_R0_projection(self):
+    def run_undirected_contagion_network_projection(self):
         header = self.configuration['params'] + ['T' + str(i) for i in range(1, self.max_time + 1)]
         self.dataframe = pd.DataFrame(data=np.loadtxt('{}/tol_{}_within_range'
                                                       '_simulations.txt'.format(self.path,
@@ -228,7 +227,7 @@ class Simulation:
                                       columns=header)
         self.dataframe = iterate_beyond_R0_projection_over_dataframe(self.dataframe, self.configuration['degree_distributions'][0])
 
-    def run_final_size_heterogenity_directed_projection(self, a_values):
+    def run_directed_contagion_network_projection(self, a_values):
         self.dataframe = iterate_heterogenity_final_size_projection_over_dataframe(self.dataframe, a_values, self.configuration)
 
     def save_configuration(self):

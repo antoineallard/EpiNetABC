@@ -10,19 +10,23 @@ Download zip file and use the package manager [pip](https://pip.pypa.io/en/stabl
  pip3 install [path/to/extracted/zip]
 ```
 ## Usage
+
+### Configure and run ABC simulation
+
+The *config* dictionnary object must have precise structure, a template can be found in **detailed_example.py**. The results and the configuration of the simulation are saved in the automatically created folder **~../Epidemic_forecasting_data/simulation_[datetime]**.
+```python
+from probabilistic_epidemic_forecasting import Simulation
+from detailed_example import config_dict
+
+example = Simulation()
+example.set_pure_random_configuration(config=config_dict)
+example.save_configuration()
+example.run_simulations() 
+example.run_undirected_contagion_network_projection()
+example.save_simulation_results()
+
+```
 (For more information, see **detailed_example.py**.)
-
-### Configure ABC simulation
-**probabilistic_epidemic_forecasting.Simulation.set_pure_random_configuration(config_dict)**
-
-The *config_dict* dictionnary object must a precise structure, a template can be found in **detailed_example.py**
-
-\frac{1}{2}
-
-| Key      | Parameter |
-| ----------- | ----------- |
-| param_A      |    |
-| Paragraph   | Text        |
 
 ## References
 Hébert-Dufresne Laurent, Althouse Benjamin M., Scarpino Samuel V. and Allard Antoine 

@@ -43,6 +43,6 @@ if __name__ == "__main__":
     experience.set_pure_random_configuration(config_dict)
     experience.save_configuration()
     experience.run_simulations()
-    #experience.run_final_size_beyond_R0_projection()
-    #experience.run_final_size_heterogenity_directed_projection(a_values = [0.0, 0.25, 0.5, 0.75, 1.0])
+    experience.run_undirected_contagion_network_projection()
+    experience.run_directed_contagion_network_projection(a_values = [0.0, 0.25, 0.5, 0.75, 1.0])
     experience.save_simulation_results()
