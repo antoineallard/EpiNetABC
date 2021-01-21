@@ -1,7 +1,7 @@
 # Probabilistic Epidemic Forecasting
-Python package for early epidemic paramater inference using Approximate Bayesian Computation (ABC). 
+Python package for early epidemic parameters inference using Approximate Bayesian Computation (ABC). 
 
-It can also be used to create contagion networks and evaluate the giant componant and the secondary componants sizes.
+It can also be used to create contagion networks and evaluate the giant component, and the secondary components sizes.
 
 ## Installation
 
@@ -13,7 +13,7 @@ Download zip file and use the package manager [pip](https://pip.pypa.io/en/stabl
 
 ### Configure and run ABC simulation
 
-The *config* dictionnary object must have precise structure, a template can be found in **detailed_example.py**. The results and the configuration of the simulation are saved in the automatically created folder **~../Epidemic_forecasting_data/simulation_[datetime]**.
+The *config* dictionary object must have precise structure, a template can be found in **detailed_example.py**. The results and the configuration of the simulation are saved in the automatically created folder **~../Epidemic_forecasting_data/simulation_[datetime]**.
 ```python
 from probabilistic_epidemic_forecasting import Simulation
 from detailed_example import config_dict

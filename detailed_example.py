@@ -34,8 +34,8 @@ if __name__ == "__main__":
                    'rel_tol': 0.30,                      # Relative tolerance between real curve and simulated
                    'N_simulations': 5000000,             # Must be > 10000
 
-                   'degree_distributions': ['NBinom'], # [str] for Directed, list of str for undirected eg: [in_deg, out_deg]
-                                                    # If you want to try a new distr, implement in NetworkToolKit
+                   'degree_distributions': ['NBinom'], # [str] for undirected, list of str for Directed eg: [in_deg, out_deg]
+                                                        # If you want to try a new distr, implement in NetworkToolKit
                    'notes': ''}
 
     experience = Simulation()
