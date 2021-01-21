@@ -7,4 +7,5 @@ setuptools.setup(
     author_email='bastian.raulier.1@ulaval.ca',
     description='Epidemic inference project',
     include_package_data=True,
+    packages=setuptools.find_packages()
 )
