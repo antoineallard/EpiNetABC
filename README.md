@@ -18,13 +18,12 @@ The *config* dictionary object must have precise structure, a template can be fo
 from probabilistic_epidemic_forecasting import Simulation
 from detailed_example import config_dict
 
-example = Simulation()
-example.set_pure_random_configuration(config=config_dict)
-example.save_configuration()
-example.run_simulations() 
-example.run_undirected_contagion_network_projection()
-example.save_simulation_results(keep_rejected_simulations=False) # Recommended
-
+    simulation_example = Simulation()
+    simulation_example.set_pure_random_configuration(config=config_dict)
+    simulation_example.save_configuration()
+    simulation_example.run_simulations()
+    simulation_example.run_undirected_contagion_network_projection()
+    simulation_example.save_simulation_results(keep_rejected_simulations=False)  # Recommended
 ```
 (For more information, see **detailed_example.py**.)
 

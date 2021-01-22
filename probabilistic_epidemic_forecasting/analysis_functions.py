@@ -4,6 +4,32 @@ import matplotlib.transforms as transforms
 import seaborn as sns
 import pandas as pd
 import pickle
+import json
+import matplotlib.dates as mdates
+
+
+def load_ebola_dataframes():
+    sheets = ["lab-confirmed_database.txt", "suspected_database.txt"]
+    path = "../Epidemic_forecasting_data/"
+
+    confirmed_df = pd.read_csv(path+sheets[0])
+    suspected_df = pd.read_csv(path+sheets[1])
+
+    return confirmed_df, suspected_df
+
+def get_epicurve_dictionnary(dataframe):
+    key = "Date of symptom onset "
+    time_serie_string = list(dataframe[key])
+    time_serie = mdates.datestr2num(time_serie_string)
+
+    n_bins = int(time_serie[-1] - time_serie[0])
+    histogram = plt.hist(time_serie, n_bins)
+    plt.close()
+    epicurve = np.cumsum(histogram[0])
+    epicurve_dictionnary = {}
+    for days_since_outbreak, nb_infected in zip(np.arange(n_bins), epicurve):
+        epicurve_dictionnary[days_since_outbreak] = nb_infected
+    return epicurve_dictionnary
 
 def load_simulation_configuration_dict(path):
     with open('{}/configuration.pickle'.format(path), 'rb') as file:
@@ -49,7 +75,7 @@ def draw_prior_posterior_distributions(prior_configuration_array, posterior_conf
             ax[_index, index].set_yticks([])
 
 def draw_ABC_figure(simulation_array, config_array, projection_array, epi_dict, meta_data, up_tol=None, down_tol=None,  rel_tol=None):
-    if rel_tol:
+    if up_tol is None:
         up_tol = down_tol = rel_tol
     ebola_epicurve = np.array([epi_dict[key] for key in epi_dict.keys()])
     fig = plt.figure(constrained_layout=True, figsize=(12, 6.75))

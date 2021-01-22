@@ -1,4 +1,4 @@
-from probabilistic_epidemic_forecasting import Simulation
+from probabilistic_epidemic_forecasting import Simulation, Analysis
 
 if __name__ == "__main__":
 
@@ -32,19 +32,27 @@ if __name__ == "__main__":
                    'max_time': 120,                      # Maximum simulation days
 
                    'rel_tol': 0.30,                      # Relative tolerance between real curve and simulated
-                   'N_simulations': 5000000,             # Must be > 10000
+                   'N_simulations': 30000,             # Must be > 10000
 
                    'degree_distributions': ['NBinom'], # [str] for undirected, list of str for Directed eg: [in_deg, out_deg]
                                                         # If you want to try a new distr, implement in NetworkToolKit
                    'notes': ''}
 
-    experience = Simulation()
-    #experience.set_recombinatory_configuration(config_dict) do not use, outdated
-    experience.set_pure_random_configuration(config_dict)
-    experience.save_configuration()
-    experience.run_simulations()
-    experience.run_undirected_contagion_network_projection()
+    simulation_example = Simulation()
+    simulation_example.set_pure_random_configuration(config=config_dict)
+    simulation_example.save_configuration()
+    simulation_example.run_simulations()
+    simulation_example.run_undirected_contagion_network_projection()
+    path_to_results_folder = simulation_example.save_simulation_results(keep_rejected_simulations=False)  # Recommended
     #experience.run_directed_contagion_network_projection(a_values = [0.0, 0.25, 0.5, 0.75, 1.0])
-    experience.save_simulation_results(keep_rejected_simulations=False)
+
+    analysis_example = Analysis(path_to_results_folder)
+    analysis_example.refine_tolerance(up_tol=0.30, down_tol=0.05, n_eval=4)
+    analysis_example.generate_prior_posterior_parameter_distributions_figure()
+    analysis_example.generate_ABC_figure()
+
+
+
+
 
 
