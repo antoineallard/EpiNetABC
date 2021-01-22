@@ -214,7 +214,7 @@ class Simulation:
 
     def compute_and_save_within_range_simulations(self):
         selection_vector = selected_within_stat_distance_simulation(self.temporary_data_array[:, :self.max_time+3], self.rel_tol, self.max_time)
-        with open("{}/{}_tol_{}_within_range_simulations.txt".format(self.path, self.max_time, str(self.rel_tol).replace('.', '_')), "ab") as file:
+        with open("{}/tol_{}_within_range_simulations.txt".format(self.path, str(self.rel_tol).replace('.', '_')), "ab") as file:
            np.savetxt(file, self.temporary_data_array[selection_vector, :self.max_time+3])
         with open('{}/explored_parameters.txt'.format(self.path), 'ab') as file:
             np.savetxt(file, self.temporary_data_array[:, :self.n_params])
