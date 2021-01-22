@@ -26,6 +26,7 @@ simulation_example.run_undirected_contagion_network_projection()
 path_to_results_folder = simulation_example.save_simulation_results(keep_rejected_simulations=False)  # Recommended
 ```
 ### Visualize ABC results:
+The **Analysis** class can be used to generate easily some simple figures.
 ```python
 from probabilistic_epidemic_forecasting import Analysis
 
