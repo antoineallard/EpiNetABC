@@ -23,7 +23,7 @@ example.set_pure_random_configuration(config=config_dict)
 example.save_configuration()
 example.run_simulations() 
 example.run_undirected_contagion_network_projection()
-example.save_simulation_results(save_rejected_simulations=False) # Recommended
+example.save_simulation_results(keep_rejected_simulations=False) # Recommended
 
 ```
 (For more information, see **detailed_example.py**.)

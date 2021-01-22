@@ -121,6 +121,7 @@ def relaxation_method(func, u_0=None):
         while err > 1e-9:
             u_i = func(u)
             u = u_i
+            err = np.abs(u - u_i)
     else:
         u_i = np.zeros(len(u_0))
         u = func(u_0)

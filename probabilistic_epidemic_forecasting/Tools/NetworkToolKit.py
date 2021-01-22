@@ -1,6 +1,8 @@
 import numpy as np
-from . import FunctionBookshelf as fbs
-
+try:
+    from . import FunctionBookshelf as fbs
+except:
+    import FunctionBookshelf as fbs
 
 class Undirected:
     def __init__(self, degree_distr):
@@ -146,4 +148,4 @@ def directed_unit_test():
 
 if __name__ == '__main__':
     undirected_unit_test()
-    directed_unit_test()
+ #   directed_unit_test()
