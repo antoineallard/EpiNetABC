@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+from tqdm import tqdm
 from .Tools import FunctionBookshelf as fbs
 from .Tools import NetworkToolKit as ntk
 
@@ -48,7 +49,7 @@ def iterate_beyond_R0_projection_over_dataframe(dataframe, degree_distr):
         final_size_estimations = np.zeros(dataframe.shape[0])
     else:
         final_size_estimations = []
-        for row in dataframe.itertuples():
+        for row in tqdm(dataframe.itertuples()):
             R_0 = row[1]
             k = row[2]
             final_size = calculate_final_size(R_0, k, degree_distr)

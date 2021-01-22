@@ -142,6 +142,7 @@ class Simulation:
             self.variable_couples['alpha'] = np.random.uniform(low=self.configuration['alpha']['uniform']['low'],
                                                                high=self.configuration['alpha']['uniform']['high'], size=N)
     def run_simulations(self):
+        print('Running ABC simulations...')
         self.temporary_data_array = np.zeros((10000, self.max_time+self.n_params), dtype=np.float32)  # create temporary array for result storing
         i = 0
         for simulation in tqdm(range(self.n_simulation)):
@@ -220,7 +221,9 @@ class Simulation:
             np.savetxt(file, self.temporary_data_array[:, :self.n_params])
 
     def run_undirected_contagion_network_projection(self):
+        print('Running undirected contagion network projection...')
         header = self.configuration['params'] + ['T' + str(i) for i in range(1, self.max_time + 1)]
+
         self.dataframe = pd.DataFrame(data=np.loadtxt('{}/tol_{}_within_range'
                                                       '_simulations.txt'.format(self.path,
                                                                                 str(self.rel_tol).replace('.', '_'))),
@@ -242,7 +245,10 @@ class Simulation:
                                                       '_simulations.txt'.format(self.path,
                                                                                 str(self.rel_tol).replace('.', '_'))),
                                       columns=header)
-        self.dataframe.to_csv(self.path+'/tol_{}_simulation_results.txt'.format(str(self.rel_tol).replace('.', '_')))
+        saving_path = self.path+'/tol_{}_simulation_results.txt'.format(str(self.rel_tol).replace('.', '_'))
+        self.dataframe.to_csv(saving_path)
+        print('Simulation results saved: {} '.format(saving_path))
+
 
 
 if __name__ == "__main__":
