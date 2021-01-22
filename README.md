@@ -11,19 +11,28 @@ Download zip file and use the package manager [pip](https://pip.pypa.io/en/stabl
 ```
 ## Usage
 
-### Configure, run ABC simulations and undirected final size projection
+### Configure, run ABC simulations and undirected final size projection:
 
 The *config* dictionary object must have precise structure, a template can be found in **detailed_example.py**. The results and the configuration of the simulation are saved in the automatically created folder **~../Epidemic_forecasting_data/simulation_[datetime]**.
 ```python
 from probabilistic_epidemic_forecasting import Simulation
 from detailed_example import config_dict
 
-    simulation_example = Simulation()
-    simulation_example.set_pure_random_configuration(config=config_dict)
-    simulation_example.save_configuration()
-    simulation_example.run_simulations()
-    simulation_example.run_undirected_contagion_network_projection()
-    simulation_example.save_simulation_results(keep_rejected_simulations=False)  # Recommended
+simulation_example = Simulation()
+simulation_example.set_pure_random_configuration(config=config_dict)
+simulation_example.save_configuration()
+simulation_example.run_simulations()
+simulation_example.run_undirected_contagion_network_projection()
+path_to_results_folder = simulation_example.save_simulation_results(keep_rejected_simulations=False)  # Recommended
+```
+### Visualize ABC results:
+```python
+from probabilistic_epidemic_forecasting import Analysis
+
+analysis_example = Analysis(path_to_results_folder)
+analysis_example.refine_tolerance(up_tol=0.30, down_tol=-0.30, n_eval=1) # Equidistant evaluations, excluding day 0
+analysis_example.generate_prior_posterior_parameter_distributions_figure()
+analysis_example.generate_ABC_figure() 
 ```
 (For more information, see **detailed_example.py**.)
 

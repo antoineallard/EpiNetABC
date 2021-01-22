@@ -1,4 +1,5 @@
 from probabilistic_epidemic_forecasting import Simulation, Analysis
+import matplotlib.pyplot as plt
 
 if __name__ == "__main__":
 
@@ -29,10 +30,10 @@ if __name__ == "__main__":
 
                    'seed': 1,                            # Number of initial infected persons
                    'max_cases': 1e4,                     # Maximum cases before the simulation is stopped
-                   'max_time': 120,                      # Maximum simulation days
+                   'max_time': 90,                      # Maximum simulation days
 
                    'rel_tol': 0.30,                      # Relative tolerance between real curve and simulated
-                   'N_simulations': 30000,             # Must be > 10000
+                   'N_simulations': 20000,             # Must be > 10000
 
                    'degree_distributions': ['NBinom'], # [str] for undirected, list of str for Directed eg: [in_deg, out_deg]
                                                         # If you want to try a new distr, implement in NetworkToolKit
@@ -43,11 +44,11 @@ if __name__ == "__main__":
     simulation_example.save_configuration()
     simulation_example.run_simulations()
     simulation_example.run_undirected_contagion_network_projection()
+    simulation_example.run_directed_contagion_network_projection(a_values = [0.0, 0.25, 0.5, 0.75, 1.0])
     path_to_results_folder = simulation_example.save_simulation_results(keep_rejected_simulations=False)  # Recommended
-    #experience.run_directed_contagion_network_projection(a_values = [0.0, 0.25, 0.5, 0.75, 1.0])
 
     analysis_example = Analysis(path_to_results_folder)
-    analysis_example.refine_tolerance(up_tol=0.30, down_tol=0.05, n_eval=4)
+    analysis_example.refine_tolerance(up_tol=0.30, down_tol=-0.30, n_eval=1) # Equidistant evaluations, excluding day 0
     analysis_example.generate_prior_posterior_parameter_distributions_figure()
     analysis_example.generate_ABC_figure()
 

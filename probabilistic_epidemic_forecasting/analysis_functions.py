@@ -79,7 +79,7 @@ def draw_ABC_figure(simulation_array, config_array, projection_array, epi_dict, 
         up_tol = down_tol = rel_tol
     ebola_epicurve = np.array([epi_dict[key] for key in epi_dict.keys()])
     fig = plt.figure(constrained_layout=True, figsize=(12, 6.75))
-    gs = fig.add_gridspec(2, len(meta_data['params']))
+    gs = fig.add_gridspec(3, len(meta_data['params']))
     fig_ax1 = fig.add_subplot(gs[0, :])
     for simulation_curve in simulation_array:
         fig_ax1.plot(np.arange(meta_data['max_time']), simulation_curve[:meta_data['max_time']], alpha=0.25,  color='grey', linewidth=.25)
@@ -105,16 +105,16 @@ def draw_ABC_figure(simulation_array, config_array, projection_array, epi_dict, 
     fig_ax5.set_xlabel(r'Undirected projection')
     fig_ax5.get_yaxis().set_ticks([])
 
-    fig_ax6 = fig.add_subplot(gs[2, 1])
-    Poisson_Poisson_projection = np.array([json.loads(prediction) for prediction in projection_array[:, 1]])
-    for index, a_value in enumerate(Poisson_Poisson_projection[0, :, 0]):
-        sns.kdeplot(Poisson_Poisson_projection[:, index, 2], ax=fig_ax6, cut=0)
-    fig_ax6.set_xlabel('Directed Poiss-Poiss \n projection')
-    fig_ax6.get_yaxis().set_ticks([])
+    #fig_ax6 = fig.add_subplot(gs[2, 1])
+    #Poisson_Poisson_projection = np.array([json.loads(prediction) for prediction in projection_array[:, 1]])
+    #for index, a_value in enumerate(Poisson_Poisson_projection[0, :, 0]):
+    #    sns.kdeplot(Poisson_Poisson_projection[:, index, 2], ax=fig_ax6, cut=0)
+    #fig_ax6.set_xlabel('Directed Poiss-Poiss \n projection')
+    #fig_ax6.get_yaxis().set_ticks([])
 
-    fig_ax7 = fig.add_subplot(gs[2, 2])
-    Poisson_NBinom_projection = np.array([json.loads(prediction) for prediction in projection_array[:, 2]])
-    for index, a_value in enumerate(Poisson_NBinom_projection[0, :, 0]):
-        sns.kdeplot(Poisson_NBinom_projection[:, index, 2], label='a={}'.format(a_value), ax=fig_ax7, cut=0)
-    fig_ax7.set_xlabel('Directed Poiss-NBinom \n projection')
-    fig_ax7.get_yaxis().set_ticks([])
+    #fig_ax7 = fig.add_subplot(gs[2, 2])
+    #Poisson_NBinom_projection = np.array([json.loads(prediction) for prediction in projection_array[:, 2]])
+    #for index, a_value in enumerate(Poisson_NBinom_projection[0, :, 0]):
+    #    sns.kdeplot(Poisson_NBinom_projection[:, index, 2], label='a={}'.format(a_value), ax=fig_ax7, cut=0)
+    #fig_ax7.set_xlabel('Directed Poiss-NBinom \n projection')
+    #fig_ax7.get_yaxis().set_ticks([])

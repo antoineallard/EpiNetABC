@@ -248,7 +248,7 @@ class Simulation:
         saving_path = self.path+'/tol_{}_simulation_results.txt'.format(str(self.rel_tol).replace('.', '_'))
         self.dataframe.to_csv(saving_path)
         print('Simulation results saved: {} '.format(saving_path))
-        return saving_path
+        return self.path
 
 
 

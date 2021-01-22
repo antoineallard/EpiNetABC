@@ -46,14 +46,14 @@ class Analysis:
         prior_config_arr = np.loadtxt(self.path + '/explored_parameters.txt')
         self.reset_and_load_results_arrays()
         draw_prior_posterior_distributions(prior_config_arr, self.post_config_arr, self.meta_data)
-        plt.savefig(self.path+fig_name, dpi=600, bbox='tight')
+        plt.savefig(self.path+ '/'+ fig_name, dpi=600, bbox='tight')
 
 
     def generate_ABC_figure(self, fig_name='ABC_figure.png'):
         self.reset_and_load_results_arrays()
         draw_ABC_figure(self.simulation_arr, self.post_config_arr, self.projection_arr, self.epidemic_dict,
                         self.meta_data, self.up_tol, self.down_tol, self.meta_data['rel_tol'])
-        plt.savefig(self.path + fig_name, dpi=600, bbox='tight')
+        plt.savefig(self.path + '/'+ fig_name, dpi=600, bbox='tight')
 
 
 #    def compute_and_draw_small_size_components_distributions(self):

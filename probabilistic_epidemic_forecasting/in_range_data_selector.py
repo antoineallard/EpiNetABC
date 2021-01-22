@@ -74,9 +74,8 @@ def asymmetric_selected_within_meaned_stat_distance(simulation_array, up_tol, do
 
 def asymmetric_selected_within_max_stat_distance(simulation_array, up_tol, down_tol, n_eval, epi_dict=epicuvre_dictionnary):
     sim_lenght = simulation_array.shape[1]
-    every = int(sim_lenght/n_eval)-1
-    evaluate_at_days = np.arange(sim_lenght)[::every][1:]
-    print(evaluate_at_days)
+    dist_between_eval= int(sim_lenght/n_eval)
+    evaluate_at_days = [eval_day+dist_between_eval-1 for eval_day in np.arange(sim_lenght)[::dist_between_eval][0:]]
     ebola_epicurve = np.array([[epi_dict[key] for key in epi_dict.keys()][:sim_lenght], ]*simulation_array.shape[0])
     mean_rel_diff_vector = np.amax(np.abs(np.multiply(simulation_array[:, evaluate_at_days] - ebola_epicurve[:, evaluate_at_days], 1/ebola_epicurve[:, evaluate_at_days])), axis=1)
     selection_vector = mean_rel_diff_vector > down_tol
@@ -87,6 +86,8 @@ def asymmetric_selected_within_max_stat_distance(simulation_array, up_tol, down_
 
 
 def multiple_asymmetric_selector(path, up_tol, down_tol, n_eval):
+    if down_tol > 0:
+        down_tol = down_tol *-1
     meta_data = load_simulation_configuration(path)
     dataframe = load_dataframe(path, meta_data['rel_tol'])
     simulation, config, prediction = get_simulation_arrays(dataframe, meta_data=meta_data)
