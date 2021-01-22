@@ -17,7 +17,7 @@ from .Tools import FunctionBookshelf as fbs
 
 def load_ebola_dataframes():
     sheets = ["lab-confirmed_database.txt", "suspected_database.txt"]
-    path = str(os.path.dirname(__file__)) + "/../ebola_data/"
+    path = str(os.path.dirname(__file__)) + "/ebola_data/"
     confirmed_df = pd.read_csv(path+sheets[0])
     suspected_df = pd.read_csv(path+sheets[1])
 
