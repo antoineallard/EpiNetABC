@@ -17,7 +17,7 @@ from .Tools import FunctionBookshelf as fbs
 
 def load_ebola_dataframes():
     sheets = ["lab-confirmed_database.txt", "suspected_database.txt"]
-    path = str(os.path.dirname(__file__)) + "/ebola_data/"
+    path = str(os.path.dirname(__file__)) + "/epidemic_data/"
     confirmed_df = pd.read_csv(path+sheets[0])
     suspected_df = pd.read_csv(path+sheets[1])
 
@@ -248,6 +248,7 @@ class Simulation:
         saving_path = self.path+'/tol_{}_simulation_results.txt'.format(str(self.rel_tol).replace('.', '_'))
         self.dataframe.to_csv(saving_path)
         print('Simulation results saved: {} '.format(saving_path))
+        return saving_path
 
 
 

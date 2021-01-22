@@ -11,7 +11,7 @@ Download zip file and use the package manager [pip](https://pip.pypa.io/en/stabl
 ```
 ## Usage
 
-### Configure and run ABC simulation
+### Configure, run ABC simulations and undirected final size projection
 
 The *config* dictionary object must have precise structure, a template can be found in **detailed_example.py**. The results and the configuration of the simulation are saved in the automatically created folder **~../Epidemic_forecasting_data/simulation_[datetime]**.
 ```python
@@ -27,6 +27,9 @@ example.save_simulation_results(keep_rejected_simulations=False) # Recommended
 
 ```
 (For more information, see **detailed_example.py**.)
+
+
+
 
 ## References
 Hébert-Dufresne Laurent, Althouse Benjamin M., Scarpino Samuel V. and Allard Antoine 
