@@ -45,4 +45,4 @@ if __name__ == "__main__":
     experience.run_simulations()
     experience.run_undirected_contagion_network_projection()
     experience.run_directed_contagion_network_projection(a_values = [0.0, 0.25, 0.5, 0.75, 1.0])
-    experience.save_simulation_results()
+    experience.save_simulation_results(keep_rejected_simulations=False)

@@ -234,7 +234,9 @@ class Simulation:
         with open('{}/configuration.pickle'.format(self.path), 'wb') as handle:
             pickle.dump(self.configuration, handle, protocol=pickle.HIGHEST_PROTOCOL)
 
-    def save_simulation_results(self):
+    def save_simulation_results(self, keep_rejected_simulations=False):
+        if keep_rejected_simulations == False:
+            os.remove(self.path+'/total_results.txt')
         header = self.configuration['params'] + ['T' + str(i) for i in range(1, self.max_time + 1)]
         self.dataframe = pd.DataFrame(data=np.loadtxt('{}/tol_{}_within_range'
                                                       '_simulations.txt'.format(self.path,
