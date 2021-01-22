@@ -110,24 +110,24 @@ def draw_ABC_figure(simulation_array, config_array, projection_array, epi_dict, 
         fig_ax_param.set_xlabel(param)
         fig_ax_param.set_yticks([])
 
-    #fig_ax5 = fig.add_subplot(gs[2, 0])
-    #sns.kdeplot(projection_array[:, 0], shade=True, color='red', ax=fig_ax5, cut=0)
-    #fig_ax5.set_xlabel(r'Undirected projection')
-    #fig_ax5.get_yaxis().set_ticks([])
+    fig_ax5 = fig.add_subplot(gs[2, 0])
+    sns.kdeplot(projection_array[:, 0], shade=True, color='red', ax=fig_ax5, cut=0)
+    fig_ax5.set_xlabel(r'Undirected projection')
+    fig_ax5.get_yaxis().set_ticks([])
 
-    #fig_ax6 = fig.add_subplot(gs[2, 1])
-    #Poisson_Poisson_projection = np.array([json.loads(prediction) for prediction in projection_array[:, 1]])
-    #for index, a_value in enumerate(Poisson_Poisson_projection[0, :, 0]):
-    #    sns.kdeplot(Poisson_Poisson_projection[:, index, 2], ax=fig_ax6, cut=0)
-    #fig_ax6.set_xlabel('Directed Poiss-Poiss \n projection')
-    #fig_ax6.get_yaxis().set_ticks([])
+    fig_ax6 = fig.add_subplot(gs[2, 1])
+    Poisson_Poisson_projection = np.array([json.loads(prediction) for prediction in projection_array[:, 1]])
+    for index, a_value in enumerate(Poisson_Poisson_projection[0, :, 0]):
+        sns.kdeplot(Poisson_Poisson_projection[:, index, 2], ax=fig_ax6, cut=0)
+    fig_ax6.set_xlabel('Directed Poiss-Poiss \n projection')
+    fig_ax6.get_yaxis().set_ticks([])
 
-    #fig_ax7 = fig.add_subplot(gs[2, 2])
-    #Poisson_NBinom_projection = np.array([json.loads(prediction) for prediction in projection_array[:, 2]])
-    #for index, a_value in enumerate(Poisson_NBinom_projection[0, :, 0]):
-    #    sns.kdeplot(Poisson_NBinom_projection[:, index, 2], label='a={}'.format(a_value), ax=fig_ax7, cut=0)
-    #fig_ax7.set_xlabel('Directed Poiss-NBinom \n projection')
-    #fig_ax7.get_yaxis().set_ticks([])
+    fig_ax7 = fig.add_subplot(gs[2, 2])
+    Poisson_NBinom_projection = np.array([json.loads(prediction) for prediction in projection_array[:, 2]])
+    for index, a_value in enumerate(Poisson_NBinom_projection[0, :, 0]):
+        sns.kdeplot(Poisson_NBinom_projection[:, index, 2], label='a={}'.format(a_value), ax=fig_ax7, cut=0)
+    fig_ax7.set_xlabel('Directed Poiss-NBinom \n projection')
+    fig_ax7.get_yaxis().set_ticks([])
 
 
 def draw_R0_dispersion_jointplot(post_config_array, color):

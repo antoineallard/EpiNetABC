@@ -50,10 +50,10 @@ def get_simulation_arrays(dataframe, meta_data):
     sim_lenght = meta_data['max_time']
     simulation_results_array = data_array[:, n_params+1: n_params+sim_lenght+1]
     configuration_array = data_array[:, 1:n_params+1]
-    if n_params + 1 + sim_lenght < data_array.shape[1]: # If network projections are present
-        prediction_array = data_array[:, -3:]
-    else:
-        prediction_array = np.zeros(data_array.shape[0], 3)
+    try:
+        prediction_array = data_array[:, n_params+sim_lenght+1:]
+    except:
+        prediction_array = np.zeros((data_array.shape[0],3))
     return simulation_results_array, configuration_array, prediction_array
 
 
