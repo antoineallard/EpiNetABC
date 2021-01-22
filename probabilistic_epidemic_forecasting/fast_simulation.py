@@ -10,7 +10,7 @@ import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 
 # local imports
-from .undirected_projection import iterate_beyond_R0_projection_over_dataframe
+from .undirected_projection import iterate_undirected_projection_over_dataframe
 from .directed_projection import iterate_heterogenity_final_size_projection_over_dataframe
 from .Tools import FunctionBookshelf as fbs
 
@@ -228,7 +228,7 @@ class Simulation:
                                                       '_simulations.txt'.format(self.path,
                                                                                 str(self.rel_tol).replace('.', '_'))),
                                       columns=header)
-        self.dataframe = iterate_beyond_R0_projection_over_dataframe(self.dataframe, self.configuration['degree_distributions'][0])
+        self.dataframe = iterate_undirected_projection_over_dataframe(self.dataframe, self.configuration['degree_distributions'][0])
 
     def run_directed_contagion_network_projection(self, a_values):
         self.dataframe = iterate_heterogenity_final_size_projection_over_dataframe(self.dataframe, a_values, self.configuration)

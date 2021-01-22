@@ -47,9 +47,13 @@ epicuvre_dictionnary = get_epicurve_dictionnary(load_ebola_dataframes()[0])
 def get_simulation_arrays(dataframe, meta_data):
     data_array = dataframe.to_numpy()
     n_params = len(meta_data['params'])
-    simulation_results_array = data_array[:, n_params+1:-3]
+    sim_lenght = meta_data['max_time']
+    simulation_results_array = data_array[:, n_params+1: n_params+sim_lenght+1]
     configuration_array = data_array[:, 1:n_params+1]
-    prediction_array = data_array[:, -3:]
+    if n_params + 1 + sim_lenght < data_array.shape[1]: # If network projections are present
+        prediction_array = data_array[:, -3:]
+    else:
+        prediction_array = np.zeros(data_array.shape[0], 3)
     return simulation_results_array, configuration_array, prediction_array
 
 
@@ -82,13 +86,13 @@ def asymmetric_selected_within_max_stat_distance(simulation_array, up_tol, down_
     return selection_vector
 
 
-def asymmetric_selector(path, up_tol, down_tol, n_eval):
-    dataframe = load_dataframe(path, 0.3)
+def multiple_asymmetric_selector(path, up_tol, down_tol, n_eval):
     meta_data = load_simulation_configuration(path)
+    dataframe = load_dataframe(path, meta_data['rel_tol'])
     simulation, config, prediction = get_simulation_arrays(dataframe, meta_data=meta_data)
     #selection_vector = asymmetric_selected_within_meaned_stat_distance(simulation_array=simulation,
-                #                                                up_tol=up_tol, down_tol=down_tol)
-    selection_vector = asymmetric_selected_within_max_stat_distance(simulation_array=simulation, up_tol=up_tol, down_tol=down_tol, n_eval=n_eval)
+                #                                                up_tol=up_tol, down_tol=down_tol) # OLD function
+    selection_vector = asymmetric_selected_within_max_stat_distance(simulation_array=simulation, up_tol=up_tol, down_tol=down_tol, n_eval=n_eval) # new function
     new_data_array = dataframe.to_numpy()
     new_dataframe = pd.DataFrame(new_data_array[selection_vector.astype(bool), 1:], columns=dataframe.columns[1:])
     saving_path = path+'/asy_tol_{}_simulation_results.txt'.format(str(int(up_tol*100))+str(int(down_tol*100)))

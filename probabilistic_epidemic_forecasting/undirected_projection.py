@@ -44,7 +44,7 @@ def load_Pypline_dataframe(simulation_index):
     return dataframe
 
 
-def iterate_beyond_R0_projection_over_dataframe(dataframe, degree_distr):
+def iterate_undirected_projection_over_dataframe(dataframe, degree_distr):
     if degree_distr == 'PowExpcut':
         final_size_estimations = np.zeros(dataframe.shape[0])
     else:
