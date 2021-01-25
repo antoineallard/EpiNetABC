@@ -100,7 +100,11 @@ class Directed:
 
 class InvalidDistribution(Exception):
     def __init__(self):
-        self.message = 'An invalid distribution has been assigned, look for typo-error or implement.'
+        self.message = 'An invalid distribution has been assigned, look for typo-error or proceed to implementation.' \
+                       '\n Available distributions are the following:' \
+                       '\n Undirected: Poisson, PowExpcut, NBinom and SpecialNBinom' \
+                       '\n Directed: in-degree: Poisson, PowExpcut and NBinom' \
+                       '\n           out-degree: Poisson, PowExpcut, NBinom and SpecialNBinom '
         super().__init__(self.message)
 
 

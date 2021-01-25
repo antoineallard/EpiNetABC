@@ -1,5 +1,4 @@
 from probabilistic_epidemic_forecasting import Simulation, Analysis
-import matplotlib.pyplot as plt
 
 if __name__ == "__main__":
 
@@ -44,7 +43,7 @@ if __name__ == "__main__":
     simulation_example.save_configuration()
     simulation_example.run_simulations()
     simulation_example.run_undirected_contagion_network_projection()
-    simulation_example.run_directed_contagion_network_projection(a_values = [0.0, 0.25, 0.5, 0.75, 1.0])
+    #simulation_example.run_directed_contagion_network_projection(a_values = [0.0, 0.25, 0.5, 0.75, 1.0])
     path_to_results_folder = simulation_example.save_simulation_results(keep_rejected_simulations=False)  # Recommended
 
     analysis_example = Analysis(path_to_results_folder)
