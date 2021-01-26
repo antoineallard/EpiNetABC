@@ -2,6 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 from .analysis_functions import *
+from .small_size_comp_distribution import compile_and_draw_small_component_distr
 from .in_range_data_selector import multiple_asymmetric_selector
 
 plt.rcParams["legend.frameon"] = False
@@ -56,10 +57,12 @@ class Analysis:
         plt.savefig(self.path + '/'+ fig_name, dpi=600, bbox='tight')
 
 
-#    def compute_and_draw_small_size_components_distributions(self):
-#        if self.refined_results_path:
-#
-#        else:
+    def compute_and_draw_small_size_components_distributions(self, ntwrk_d_distr, color, s_max, a=0.05, fig_name='small_comp_distr.png'):
+        self.reset_and_load_results_arrays()
+        compile_and_draw_small_component_distr(data_array=self.post_config_arr, ntwrk_degree_distr=ntwrk_d_distr, s_max=s_max, color=color, a=a)
+        plt.title(str(ntwrk_d_distr) + ' a = '.format(a))
+        plt.savefig(self.path + '/' + fig_name, dpi=600, bbox='tight')
+
 
 if __name__ == '__main__':
     print('\n')
