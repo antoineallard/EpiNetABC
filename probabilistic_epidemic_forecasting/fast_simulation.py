@@ -209,21 +209,22 @@ class Simulation:
                                                       columns=header)
 
     def save_and_reset_temporary_array(self):
+        print(self.n_params)
         with open("{}/total_results.txt".format(self.path), "ab") as file:
             np.savetxt(fname=file, X=self.temporary_data_array)
         self.temporary_data_array = np.zeros((10000, self.max_time + self.n_params), dtype=np.float16)
 
     def compute_and_save_within_range_simulations(self):
-        selection_vector = selected_within_stat_distance_simulation(self.temporary_data_array[:, :self.max_time+3], self.rel_tol, self.max_time)
+        selection_vector = selected_within_stat_distance_simulation(self.temporary_data_array[:, :self.max_time+self.n_params], self.rel_tol, self.max_time)
         with open("{}/tol_{}_within_range_simulations.txt".format(self.path, str(self.rel_tol).replace('.', '_')), "ab") as file:
-           np.savetxt(file, self.temporary_data_array[selection_vector, :self.max_time+3])
+           np.savetxt(file, self.temporary_data_array[selection_vector, :self.max_time+self.n_params])
         with open('{}/explored_parameters.txt'.format(self.path), 'ab') as file:
             np.savetxt(file, self.temporary_data_array[:, :self.n_params])
 
     def run_undirected_contagion_network_projection(self):
         print('Running undirected contagion network projection...')
         header = self.configuration['params'] + ['T' + str(i) for i in range(1, self.max_time + 1)]
-
+        print(header)
         self.dataframe = pd.DataFrame(data=np.loadtxt('{}/tol_{}_within_range'
                                                       '_simulations.txt'.format(self.path,
                                                                                 str(self.rel_tol).replace('.', '_'))),
