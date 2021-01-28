@@ -55,8 +55,8 @@ def compile_and_draw_small_component_distr(data_array, ntwrk_degree_distr, s_max
         computation_func = compute_directed_distribution
         imp_degree_distr = ntwrk_degree_distr[1]
     for i, line in tqdm(enumerate(data_array)):
+        if imp_degree_distr == 'NBinom' or imp_degree_distr =='SpecialNBinom':
 
-        if imp_degree_distr == 'NBinom' or 'SpecialNBinom':
             distribution_array[i, :] = computation_func( R0=line[0], k=line[1], degree_distr=ntwrk_degree_distr, a=a, s_max=s_max)[1:]
 
             if i == data_array.shape[0] - 1:
@@ -77,7 +77,6 @@ def compile_and_draw_small_component_distr(data_array, ntwrk_degree_distr, s_max
         ax.semilogy(x_data, distribution_array[i, :], alpha=0.05, color=color)
     x_limit = s_max
     percentile_and_mean_to_save = np.zeros((6, s_max-1))
-
 
     for index, perc in enumerate([2.5, 25, 50, 75, 97.5]):
         percentile_curve = np.percentile(distribution_array, q=perc, axis=0)

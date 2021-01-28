@@ -4,14 +4,14 @@ import matplotlib.pyplot as plt
 
 if __name__ == "__main__":
 
-    config_dict = {'param_A': {'distribution': 'uniform', # mean R0 (NBinom) or kapppa (PowExpCut)
+    config_dict = {'param_A': {'distribution': 'normal', # mean R0 (NBinom) or kapppa (PowExpCut)
                                                           # high R0 increases dramatically simulation time
                           # Change the parameters corresponding to the chosen distribution
                           'uniform': {'low': 1.,
                                       'high': 3.},
-                          'gamma': {'a': 1.5,             # a is corresponding to shape and b is scale, see
+                          'gamma': {'a': 1.5,             # a is corresponding to shape and b to scale, see
                                     'b': 1.},             # https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.gamma.html for mode details
-                          'normal': {'mean': 1.5,
+                          'normal': {'mean': 2,
                                      'std': 0.5}},
 
                    'param_B': {'distribution': 'uniform', # dispersion k (NBinom) or tau (PowExpCut)
@@ -33,10 +33,10 @@ if __name__ == "__main__":
                    'max_cases': 1e4,                     # Maximum cases before the simulation is stopped
                    'max_time': 90,                      # Maximum simulation days
 
-                   'rel_tol': 0.30,                      # Relative tolerance between real curve and simulated
-                   'N_simulations': 20000,             # Must be > 10000
+                   'rel_tol': 0.30,                      # Relative tolerance between real curve and simulated at the end of the simulation
+                   'N_simulations': 100000,             # Must be > 10000
 
-                   'degree_distributions': ['PowExpcut'], # [str] for undirected, list of str for Directed eg: [in_deg, out_deg]
+                   'excess_outward_degree_distributions': ['NBinom'], # [str] for undirected, list of str for Directed eg: [in_deg, out_deg]
                                                         # If you want to try a new distr, implement in NetworkToolKit
                    'notes': ''}
 
@@ -49,11 +49,10 @@ if __name__ == "__main__":
     path_to_results_folder = simulation_example.save_simulation_results(keep_rejected_simulations=False)  # Recommended
 
     analysis_example = Analysis(path_to_results_folder)
-    #analysis_example.refine_tolerance(up_tol=0.30, down_tol=-0.30, n_eval=1) # Equidistant evaluations, excluding day 0
+    analysis_example.refine_tolerance(up_tol=0.30, down_tol=-0.30, n_eval=2) # Equidistant evaluations, excluding day 0
+    analysis_example.refine_tolerance(up_tol=0.30, down_tol=-0.05, n_eval=2) # Equidistant evaluations, excluding day 0
     analysis_example.generate_prior_posterior_parameter_distributions_figure()
-    plt.show()
     analysis_example.generate_ABC_figure()
-    plt.show()
     analysis_example.compute_and_draw_small_size_components_distributions(ntwrk_d_distr=['Poisson', 'NBinom'], color='orange', s_max=64, a=0.05)
 
 

@@ -34,7 +34,7 @@ analysis_example = Analysis(path_to_results_folder)
 analysis_example.refine_tolerance(up_tol=0.30, down_tol=-0.30, n_eval=1) # Equidistant evaluations, excluding day 0
 analysis_example.generate_prior_posterior_parameter_distributions_figure()
 analysis_example.generate_ABC_figure() 
-analysis_example.compute_and_draw_small_size_components_distributions(ntwrk_d_distr=['Poisson', 'NBinom'], color='orange', s_max=64, a=0.05)
+analysis_example.compute_and_draw_small_size_components_distributions(ntwrk_d_distr=['Poisson', 'SpecialNBinom'], color='orange', s_max=64, a=0.05)
 
 ```
 (For more information, see **detailed_example.py**.)

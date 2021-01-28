@@ -59,8 +59,10 @@ class Analysis:
 
     def compute_and_draw_small_size_components_distributions(self, ntwrk_d_distr, color, s_max, a=0.05, fig_name='small_comp_distr.png'):
         self.reset_and_load_results_arrays()
-        compile_and_draw_small_component_distr(data_array=self.post_config_arr, ntwrk_degree_distr=ntwrk_d_distr, s_max=s_max, color=color, a=a)
-        plt.title(str(ntwrk_d_distr) + ' a = '.format(a))
+        perc = compile_and_draw_small_component_distr(data_array=self.post_config_arr, ntwrk_degree_distr=ntwrk_d_distr, s_max=s_max, color=color, a=a)
+        np.savetxt(self.path+ '/small_comp_distributions.txt', np.hstack((np.arange(start=1, stop=perc.shape[1]+1).reshape(perc.shape[1], 1), perc.T)),
+                   header='Component size    2.5     25     50     75     97.5    mean', delimiter='    ')
+        plt.title('In degree : {} \n Out degree : {}'.format(str(ntwrk_d_distr[0]), str(ntwrk_d_distr[1])) + ' \n a = {}'.format(a), fontsize=8)
         plt.savefig(self.path + '/' + fig_name, dpi=600, bbox='tight')
 
 

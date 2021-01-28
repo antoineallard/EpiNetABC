@@ -107,9 +107,9 @@ class Simulation:
         self.n_simulation = config['N_simulations']
         self.rel_tol = config['rel_tol']
         self.configuration = config
-        if config['degree_distributions'][0] == 'NBinom':
+        if config['excess_outward_degree_distributions'][0] == 'NBinom':
             self.configuration['params'] = ['R0', 'k', r'$\sigma$']
-        elif config['degree_distributions'][0] == 'PowExpcut':
+        elif config['excess_outward_degree_distributions'][0] == 'PowExpcut':
             self.configuration['params'] = [r'$\kappa$', r'$\tau$', r'$\sigma$', r'$\alpha$']
         self.n_params = len(self.configuration['params'])
 
@@ -162,11 +162,11 @@ class Simulation:
             times = new_wave_time
 
             while 0 < new_cases and len(times) < self.max_cases:
-                if self.configuration['degree_distributions'][0] == 'NBinom':
+                if self.configuration['excess_outward_degree_distributions'][0] == 'NBinom':
                     prob_p = it_param_B / (it_param_A + it_param_B)                 # Probability p
                     secondary = nbinom.rvs(n=it_param_B, p=prob_p, size=new_cases)  # This vector represents the number of person newly
                                                                                     # infected by the previous iteration cases
-                elif self.configuration['degree_distributions'][0] == 'PowExpcut':
+                elif self.configuration['excess_outward_degree_distributions'][0] == 'PowExpcut':
                     out_degree_distr = fbs.PowExpcut()
                     secondary = out_degree_distr.draw_random(tau=it_param_B, kappa=it_param_A, alpha=it_alpha, size=new_cases)
                 rate = self.gamma_shape / it_sigma
@@ -187,9 +187,9 @@ class Simulation:
             histogram, bin_edges = np.histogram(times, bins=np.arange(self.max_time + 1))
             epicurve = list(np.cumsum(histogram))
 
-            if self.configuration['degree_distributions'][0] == 'NBinom':
+            if self.configuration['excess_outward_degree_distributions'][0] == 'NBinom':
                 self.temporary_data_array[i] = [it_param_A, it_param_B, it_sigma] + epicurve
-            elif self.configuration['degree_distributions'][0] == 'PowExpcut':
+            elif self.configuration['excess_outward_degree_distributions'][0] == 'PowExpcut':
                 self.temporary_data_array[i] = [it_param_A, it_param_B, it_sigma, it_alpha] + epicurve
 
             if (i+1) % 10000 == 0 and i > 0:
@@ -209,7 +209,6 @@ class Simulation:
                                                       columns=header)
 
     def save_and_reset_temporary_array(self):
-        print(self.n_params)
         with open("{}/total_results.txt".format(self.path), "ab") as file:
             np.savetxt(fname=file, X=self.temporary_data_array)
         self.temporary_data_array = np.zeros((10000, self.max_time + self.n_params), dtype=np.float16)
@@ -224,12 +223,11 @@ class Simulation:
     def run_undirected_contagion_network_projection(self):
         print('Running undirected contagion network projection...')
         header = self.configuration['params'] + ['T' + str(i) for i in range(1, self.max_time + 1)]
-        print(header)
         self.dataframe = pd.DataFrame(data=np.loadtxt('{}/tol_{}_within_range'
                                                       '_simulations.txt'.format(self.path,
                                                                                 str(self.rel_tol).replace('.', '_'))),
                                       columns=header)
-        self.dataframe = iterate_undirected_projection_over_dataframe(self.dataframe, self.configuration['degree_distributions'][0])
+        self.dataframe = iterate_undirected_projection_over_dataframe(self.dataframe, self.configuration['excess_outward_degree_distributions'][0])
 
     def run_directed_contagion_network_projection(self, a_values):
         self.dataframe = iterate_heterogenity_final_size_projection_over_dataframe(self.dataframe, a_values, self.configuration)
