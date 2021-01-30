@@ -63,7 +63,7 @@ class Analysis:
         np.savetxt(self.path+ '/small_comp_distributions.txt', np.hstack((np.arange(start=1, stop=perc.shape[1]+1).reshape(perc.shape[1], 1), perc.T)),
                    header='Component size    2.5     25     50     75     97.5    mean', delimiter='    ')
         plt.title('In degree : {} \n Out degree : {}'.format(str(ntwrk_d_distr[0]), str(ntwrk_d_distr[1])) + ' \n a = {}'.format(a), fontsize=8)
-        plt.savefig(self.path + '/' + fig_name, dpi=600, bbox='tight')
+        plt.savefig(self.path + '/a_{}'.format(str(a).replace('.','_')) + fig_name, dpi=600, bbox='tight')
 
 
 if __name__ == '__main__':
