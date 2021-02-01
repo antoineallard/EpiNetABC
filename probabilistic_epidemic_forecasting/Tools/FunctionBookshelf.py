@@ -118,16 +118,16 @@ def relaxation_method(func, u_0=None):
     if type(u_0) == float:
         err = 1
         u = func(u_0)
-        while err > 1e-9:
+        while err > 1e-10:
             u_i = func(u)
             u = u_i
             err = np.abs(u - u_i)
     else:
-        u_i = np.zeros(len(u_0))
+        u_i = .141592 * np.ones(u_0.shape)
         u = func(u_0)
         while (not np.allclose(u, u_i, rtol=1e-08, atol=1e-10)):
-            u_i = func(u)
             u = u_i
+            u_i = func(u)
     return u
 
 if __name__ == '__main__':

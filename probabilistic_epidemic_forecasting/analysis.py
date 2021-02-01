@@ -57,13 +57,20 @@ class Analysis:
         plt.savefig(self.path + '/'+ fig_name, dpi=600, bbox='tight')
 
 
-    def compute_and_draw_small_size_components_distributions(self, ntwrk_d_distr, color, s_max, a=0.05, fig_name='small_comp_distr.png'):
+    def compute_and_draw_small_size_components_distributions(self, ntwrk_d_distr, color, s_max, a=0.05, fig_name='small_comp_distr'):
         self.reset_and_load_results_arrays()
         perc = compile_and_draw_small_component_distr(data_array=self.post_config_arr, ntwrk_degree_distr=ntwrk_d_distr, s_max=s_max, color=color, a=a)
-        np.savetxt(self.path+  '/a_{}'.format(str(a).replace('.','_'))+'small_comp_distributions.txt', np.hstack((np.arange(start=1, stop=perc.shape[1]+1).reshape(perc.shape[1], 1), perc.T)),
+
+        if len(ntwrk_d_distr) == 2:
+            saving_path = self.path + '/{}_'.format(str(a).replace('.', '_')) + fig_name
+            plt.title('In degree : {} \n Out degree : {}'.format(str(ntwrk_d_distr[0]), str(ntwrk_d_distr[1])) + ' \n a = {}'.format(a), fontsize=8)
+        else:
+            saving_path = self.path + '/undirected_' + fig_name
+            plt.title('Degree distribution : {}'.format(ntwrk_d_distr[0]))
+
+        np.savetxt(saving_path + '.txt', np.hstack((np.arange(start=1, stop=perc.shape[1]+1).reshape(perc.shape[1], 1), perc.T)),
                    header='Component size    2.5     25     50     75     97.5    mean', delimiter='    ')
-        plt.title('In degree : {} \n Out degree : {}'.format(str(ntwrk_d_distr[0]), str(ntwrk_d_distr[1])) + ' \n a = {}'.format(a), fontsize=8)
-        plt.savefig(self.path + '/a_{}'.format(str(a).replace('.','_')) + fig_name, dpi=600, bbox='tight')
+        plt.savefig(saving_path + '.png', dpi=600, bbox='tight')
 
 
 if __name__ == '__main__':
