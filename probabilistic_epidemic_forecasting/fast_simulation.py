@@ -229,6 +229,7 @@ class Simulation:
                                       columns=header)
         self.dataframe = iterate_undirected_projection_over_dataframe(self.dataframe, self.configuration['excess_outward_degree_distributions'][0])
 
+
     def run_directed_contagion_network_projection(self, a_values):
         self.dataframe = iterate_heterogenity_final_size_projection_over_dataframe(self.dataframe, a_values, self.configuration)
 
@@ -239,11 +240,6 @@ class Simulation:
     def save_simulation_results(self, keep_rejected_simulations=False):
         if keep_rejected_simulations == False:
             os.remove(self.path+'/total_results.txt')
-        header = self.configuration['params'] + ['T' + str(i) for i in range(1, self.max_time + 1)]
-        self.dataframe = pd.DataFrame(data=np.loadtxt('{}/tol_{}_within_range'
-                                                      '_simulations.txt'.format(self.path,
-                                                                                str(self.rel_tol).replace('.', '_'))),
-                                      columns=header)
         saving_path = self.path+'/tol_{}_simulation_results.txt'.format(str(self.rel_tol).replace('.', '_'))
         self.dataframe.to_csv(saving_path)
         print('Simulation results saved: {} '.format(saving_path))

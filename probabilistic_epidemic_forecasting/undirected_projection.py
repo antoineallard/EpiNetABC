@@ -54,7 +54,7 @@ def iterate_undirected_projection_over_dataframe(dataframe, degree_distr):
             k = row[2]
             final_size = calculate_final_size(R_0, k, degree_distr)
             final_size_estimations.append(final_size)
-    dataframe.insert(dataframe.shape[1], 'Undircted_final_size_estimation', final_size_estimations)
+    dataframe.insert(dataframe.shape[1], 'Undirected_final_size_estimation', final_size_estimations)
     return dataframe
 
 
