@@ -1,6 +1,4 @@
 import numpy as np
-#from sympy import polylog
-from tqdm import tqdm
 from mpmath import polylog
 from scipy.special import zeta, gamma, factorial
 

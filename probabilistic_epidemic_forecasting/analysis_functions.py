@@ -17,6 +17,7 @@ def load_ebola_dataframes():
 
     return confirmed_df, suspected_df
 
+
 def get_epicurve_dictionnary(dataframe):
     key = "Date of symptom onset "
     time_serie_string = list(dataframe[key])
@@ -30,6 +31,7 @@ def get_epicurve_dictionnary(dataframe):
     for days_since_outbreak, nb_infected in zip(np.arange(n_bins), epicurve):
         epicurve_dictionnary[days_since_outbreak] = nb_infected
     return epicurve_dictionnary
+
 
 def load_simulation_configuration_dict(path):
     with open('{}/configuration.pickle'.format(path), 'rb') as file:
@@ -60,8 +62,8 @@ def get_simulation_arrays_from_dataframe(dataframe, meta_data):
 def draw_prior_posterior_distributions(prior_configuration_array, posterior_configuration_array, meta_data):
     fig, ax = plt.subplots(2, len(meta_data['params']), figsize=(9, 7))
     colors = ['#1a10ae', '#db0073', '#ff743a', '#edde55']
-    ax[0,0].set_ylabel('PRIOR', fontsize=20)
-    ax[1,0].set_ylabel('POSTERIOR', fontsize=20)
+    ax[0, 0].set_ylabel('PRIOR', fontsize=20)
+    ax[1, 0].set_ylabel('POSTERIOR', fontsize=20)
     for index, param in enumerate(meta_data['params']):
         prior_distr, post_distr = prior_configuration_array[:, index], posterior_configuration_array[:, index]
         medians = [np.median(prior_distr), np.median(post_distr)]

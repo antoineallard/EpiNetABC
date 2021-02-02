@@ -1,6 +1,3 @@
-import numpy as np
-import seaborn as sns
-import matplotlib.pyplot as plt
 from tqdm import tqdm
 
 
@@ -9,6 +6,7 @@ from .Tools import NetworkToolKit as ntk
 from .analysis_functions import *
 
 plt.rcParams.update({'font.size': 14})
+
 
 def find_nearest(array, value):
     array = np.asarray(array[100:])
@@ -25,15 +23,6 @@ def compute_undirected_distribution(s_max, degree_distr, **kwargs):
     return np.multiply(1/s_max, np.absolute(np.fft.fft(H_0_z)))
 
 
-def compute_undirected_special_NBinom_distribution(R0, k, s_max, meta_data):
-    network = ntk.Undirected('SpecialNBinom')
-    _z = np.exp(2 * np.pi * np.complex(0, 1) * np.arange(s_max) / s_max)
-    get_H_1 = lambda _H_1: np.multiply(_z, network.G_1(x=_H_1, R0=R0, k=k))
-    H_1 = fbs.relaxation_method(func=get_H_1, u_0=np.ones(s_max))
-    H_0_z = np.multiply(z, network.G_0(x=H_1, R0=R0, k=k))
-    return np.multiply(1 / s_max, np.absolute(np.fft.fft(H_0_z)))
-
-
 def compute_directed_distribution(degree_distr, a, s_max, **kwargs):
     network = ntk.Directed(degree_distr[0], degree_distr[1])
     _z = np.exp(2 * np.pi * np.complex(0, 1) * np.arange(s_max) / s_max)
@@ -41,6 +30,7 @@ def compute_directed_distribution(degree_distr, a, s_max, **kwargs):
     h_n = fbs.relaxation_method(func=get_h_n, u_0=np.ones(s_max)*0.314159265359)
     H_n_out_z = np.multiply(_z, network.PGF(x=1, y=h_n, a=a, z=network.mean_degree, **kwargs))
     return np.multiply(1/s_max, np.absolute(np.fft.fft(H_n_out_z)))
+
 
 def compile_and_draw_small_component_distr(data_array, ntwrk_degree_distr, s_max, color, a):
     fig, ax = plt.subplots()
@@ -66,7 +56,7 @@ def compile_and_draw_small_component_distr(data_array, ntwrk_degree_distr, s_max
                         + r'$\tilde{k}$=' + '{:.2f}, N={}'.format(np.median(data_array[:, 1]), distribution_array.shape[0]))
 
         elif imp_degree_distr == 'PowExpcut':
-            distribution_array[i, :] = computation_func(kappa=line[0], tau=line[1], alpha=line[3],degree_distr=ntwrk_degree_distr, a=a, s_max=s_max)[1:]
+            distribution_array[i, :] = computation_func(kappa=line[0], tau=line[1], alpha=line[3], degree_distr=ntwrk_degree_distr, a=a, s_max=s_max)[1:]
 
             if i == data_array.shape[0] - 1:
                 mean_distribution = np.mean(distribution_array, axis=0)
@@ -94,5 +84,3 @@ def compile_and_draw_small_component_distr(data_array, ntwrk_degree_distr, s_max
 
 if __name__ == '__main__':
     print('\n')
-
-

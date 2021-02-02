@@ -12,7 +12,7 @@ plt.rcParams["legend.fontsize"] = 'xx-small'
 
 class Analysis:
 
-    def __init__(self, path_to_results_folder, example=False):
+    def __init__(self, path_to_results_folder):
         self.path = path_to_results_folder
         self.meta_data = load_simulation_configuration_dict(self.path)
         self.raw_results_path = '{}/tol_{}_simulation_results.txt'.format(self.path, str(self.meta_data['rel_tol']).replace('.', '_'))
@@ -37,24 +37,22 @@ class Analysis:
             complete_path = self.raw_results_path
         self.simulation_arr, self.post_config_arr, self.projection_arr = get_simulation_arrays_from_dataframe(load_results_dataframe(complete_path=complete_path), self.meta_data)
 
-
     def refine_tolerance(self, up_tol, down_tol, n_eval):
         self.up_tol, self.down_tol = up_tol, down_tol
         self.refined_results_path = multiple_asymmetric_selector(path=self.path, up_tol=up_tol, down_tol=down_tol, n_eval=n_eval)
-
 
     def generate_prior_posterior_parameter_distributions_figure(self, fig_name='ant_post_param_distr.png'):
         prior_config_arr = np.loadtxt(self.path + '/explored_parameters.txt')
         self.reset_and_load_results_arrays()
         draw_prior_posterior_distributions(prior_config_arr, self.post_config_arr, self.meta_data)
-        plt.savefig(self.path+ '/'+ fig_name, dpi=600, bbox='tight')
+        plt.savefig(self.path + '/' + fig_name, dpi=600, bbox='tight')
 
 
     def generate_ABC_figure(self, fig_name='ABC_figure.png'):
         self.reset_and_load_results_arrays()
         draw_ABC_figure(self.simulation_arr, self.post_config_arr, self.projection_arr, self.epidemic_dict,
                         self.meta_data, self.up_tol, self.down_tol, self.meta_data['rel_tol'])
-        plt.savefig(self.path + '/'+ fig_name, dpi=600, bbox='tight')
+        plt.savefig(self.path + '/' + fig_name, dpi=600, bbox='tight')
 
 
     def compute_and_draw_small_size_components_distributions(self, ntwrk_d_distr, color, s_max, a=0.05, fig_name='small_comp_distr'):

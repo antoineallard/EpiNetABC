@@ -4,6 +4,7 @@ try:
 except:
     import FunctionBookshelf as fbs
 
+
 class Undirected:
     def __init__(self, degree_distr):
         if degree_distr == 'NBinom':
@@ -74,7 +75,7 @@ class Directed:
     def F_in(self, x, a, **kwargs): # Excess inward degree distribution
         self.compute_mean_degree('F_in', **kwargs)
         res = a*x*(self.G_in(x, **kwargs)/self.G_out(x, **kwargs))**(1-a) * (self.dG_out(x, **kwargs)/self.mean_degree)
-        res +=  (1-a) * (self.G_in(x, **kwargs)/self.G_out(x, **kwargs))**a * self.G_in(x, **kwargs)
+        res += (1-a) * (self.G_in(x, **kwargs)/self.G_out(x, **kwargs))**a * self.G_in(x, **kwargs)
         return res
 
     def F_out(self, y, a, **kwargs): # Excess outward degree distribution

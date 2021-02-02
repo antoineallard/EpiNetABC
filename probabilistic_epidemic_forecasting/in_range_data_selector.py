@@ -4,6 +4,7 @@ import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import pickle
 
+
 def load_simulation_configuration(path):
     with open('{}/configuration.pickle'.format(path), 'rb') as file:
         meta_data = pickle.load(file)
@@ -53,7 +54,7 @@ def get_simulation_arrays(dataframe, meta_data):
     try:
         prediction_array = data_array[:, n_params+sim_lenght+1:]
     except:
-        prediction_array = np.zeros((data_array.shape[0],3))
+        prediction_array = np.zeros((data_array.shape[0], 3))
     return simulation_results_array, configuration_array, prediction_array
 
 
@@ -91,13 +92,13 @@ def asymmetric_selected_within_max_stat_distance(simulation_array, up_tol, down_
 
 def multiple_asymmetric_selector(path, up_tol, down_tol, n_eval):
     if down_tol > 0:
-        down_tol = down_tol *-1
+        down_tol = down_tol * -1
     meta_data = load_simulation_configuration(path)
     dataframe = load_dataframe(path, meta_data['rel_tol'])
     simulation, config, prediction = get_simulation_arrays(dataframe, meta_data=meta_data)
     #selection_vector = asymmetric_selected_within_meaned_stat_distance(simulation_array=simulation,
                 #                                                up_tol=up_tol, down_tol=down_tol) # OLD function
-    selection_vector = asymmetric_selected_within_max_stat_distance(simulation_array=simulation, up_tol=up_tol, down_tol=down_tol, n_eval=n_eval) # new function
+    selection_vector = asymmetric_selected_within_max_stat_distance(simulation_array=simulation, up_tol=up_tol, down_tol=down_tol, n_eval=n_eval)  # new function
     new_data_array = dataframe.to_numpy()
     new_dataframe = pd.DataFrame(new_data_array[selection_vector.astype(bool), 1:], columns=dataframe.columns[1:])
     saving_path = path+'/asy_tol_{}_simulation_results.txt'.format(str(int(up_tol*100))+str(int(down_tol*100)))
@@ -107,4 +108,3 @@ def multiple_asymmetric_selector(path, up_tol, down_tol, n_eval):
 
 if __name__ == '__main__':
     print('\n')
-
