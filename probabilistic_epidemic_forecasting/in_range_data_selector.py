@@ -75,13 +75,17 @@ def asymmetric_selected_within_meaned_stat_distance(simulation_array, up_tol, do
 def asymmetric_selected_within_max_stat_distance(simulation_array, up_tol, down_tol, n_eval, epi_dict=epicuvre_dictionnary):
     sim_lenght = simulation_array.shape[1]
     dist_between_eval= int(sim_lenght/n_eval)
-    evaluate_at_days = [eval_day+dist_between_eval-1 for eval_day in np.arange(sim_lenght)[::dist_between_eval][0:]]
+    evaluation_days = [eval_day+dist_between_eval-1 for eval_day in np.arange(sim_lenght)[::dist_between_eval][0:]]
     ebola_epicurve = np.array([[epi_dict[key] for key in epi_dict.keys()][:sim_lenght], ]*simulation_array.shape[0])
-    mean_rel_diff_vector = np.amax(np.abs(np.multiply(simulation_array[:, evaluate_at_days] - ebola_epicurve[:, evaluate_at_days], 1/ebola_epicurve[:, evaluate_at_days])), axis=1)
-    selection_vector = mean_rel_diff_vector > down_tol
-    up_selector = mean_rel_diff_vector > up_tol
-    selection_vector = selection_vector.astype(int) - up_selector.astype(int)
-    print(selection_vector.shape)
+
+    simulation_array_at_eval_days = simulation_array[:, evaluation_days]
+    ebola_curve_at_eval_days = ebola_epicurve[:, evaluation_days]
+
+    up_tolerance_bool_array = np.isclose(simulation_array_at_eval_days, ebola_curve_at_eval_days , rtol=up_tol)
+    down_tolerance_bool_array = ~(np.multiply(simulation_array_at_eval_days - ebola_curve_at_eval_days, ebola_curve_at_eval_days) < down_tol)
+
+    tolerance_score = np.sum(np.multiply(up_tolerance_bool_array, down_tolerance_bool_array), axis=1)
+    selection_vector = tolerance_score.astype(int) == n_eval
     return selection_vector
 
 

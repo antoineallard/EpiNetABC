@@ -79,7 +79,7 @@ def draw_ABC_figure(simulation_array, config_array, projection_array, epi_dict, 
         up_tol = down_tol = rel_tol
     ebola_epicurve = np.array([epi_dict[key] for key in epi_dict.keys()])
     fig = plt.figure(constrained_layout=True, figsize=(12, 6.75))
-    gs = fig.add_gridspec(3, len(meta_data['params']))
+    gs = fig.add_gridspec(2, len(meta_data['params']))
     fig_ax1 = fig.add_subplot(gs[0, :])
     for simulation_curve in simulation_array:
         fig_ax1.plot(np.arange(meta_data['max_time']), simulation_curve[:meta_data['max_time']], alpha=0.25,  color='grey', linewidth=.25)
@@ -100,10 +100,10 @@ def draw_ABC_figure(simulation_array, config_array, projection_array, epi_dict, 
         fig_ax_param.set_xlabel(param)
         fig_ax_param.set_yticks([])
 
-    fig_ax5 = fig.add_subplot(gs[2, 0])
-    sns.kdeplot(projection_array[:, 0], shade=True, color='red', ax=fig_ax5, cut=0)
-    fig_ax5.set_xlabel(r'Undirected projection')
-    fig_ax5.get_yaxis().set_ticks([])
+    #fig_ax5 = fig.add_subplot(gs[2, 0])
+    #sns.kdeplot(projection_array[:, 0], shade=True, color='red', ax=fig_ax5, cut=0)
+    #fig_ax5.set_xlabel(r'Undirected projection')
+    #fig_ax5.get_yaxis().set_ticks([])
 
     #fig_ax6 = fig.add_subplot(gs[2, 1])
     #Poisson_Poisson_projection = np.array([json.loads(prediction) for prediction in projection_array[:, 1]])
