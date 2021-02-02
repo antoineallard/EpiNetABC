@@ -82,7 +82,7 @@ def asymmetric_selected_within_max_stat_distance(simulation_array, up_tol, down_
     ebola_curve_at_eval_days = ebola_epicurve[:, evaluation_days]
 
     up_tolerance_bool_array = np.isclose(simulation_array_at_eval_days, ebola_curve_at_eval_days , rtol=up_tol)
-    down_tolerance_bool_array = ~(np.multiply(simulation_array_at_eval_days - ebola_curve_at_eval_days, ebola_curve_at_eval_days) < down_tol)
+    down_tolerance_bool_array = ~(np.multiply(simulation_array_at_eval_days - ebola_curve_at_eval_days, 1/ebola_curve_at_eval_days) < down_tol)
 
     tolerance_score = np.sum(np.multiply(up_tolerance_bool_array, down_tolerance_bool_array), axis=1)
     selection_vector = tolerance_score.astype(int) == n_eval
