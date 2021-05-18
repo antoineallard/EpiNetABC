@@ -25,7 +25,10 @@ if __name__ == "__main__":
                    'sigma': {'distribution': 'uniform',   # Mean serial time between two infected generations [days]
                              'uniform': {'low': 10,
                                          'high': 25}},
-                   'gamma_shape': 2,                      # shape of the gamma serial time distribution
+                   # 'gamma_shape': 2,                      # shape of the gamma serial time distribution
+                   'gamma_shape': {'distribution': 'uniform',   # Mean serial time between two infected generations [days]
+                                   'uniform': {'low': 0.2,
+                                               'high': 8.}},
 
                    'seed': 1,                             # Number of initial infected persons
                    'max_cases': 1e4,                      # Maximum cases before the simulation is stopped
