@@ -5,7 +5,7 @@ import datetime
 import pandas as pd
 import numpy as np
 from tqdm import tqdm
-from scipy.stats import nbinom, gamma, norm
+from scipy.stats import nbinom, gamma, norm, loguniform
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 
@@ -16,12 +16,13 @@ from .Tools import FunctionBookshelf as fbs
 
 
 def load_ebola_dataframes():
-    sheets = ["lab-confirmed_database.txt", "suspected_database.txt"]
+    sheets = ["lab-confirmed_database.txt", "suspected_database.txt", "combined_database.txt"]
     path = str(os.path.dirname(__file__)) + "/epidemic_data/"
     confirmed_df = pd.read_csv(path+sheets[0])
     suspected_df = pd.read_csv(path+sheets[1])
+    combined_df = pd.read_csv(path+sheets[2])
 
-    return confirmed_df, suspected_df
+    return confirmed_df, suspected_df, combined_df
 
 
 def get_epicurve_dictionnary(dataframe):
@@ -72,45 +73,45 @@ class Simulation:
         self.pure_random_configuration = False
         self.rel_tol = None
 
-        self.gamma_shape = None         # Shape of the gamma distributed time interval between transmission
+        # self.gamma_shape = None         # Shape of the gamma distributed time interval between transmission
         self.temporary_data_array = None
         self.dataframe = None
         self.path = "../Epidemic_forecasting_data/simulation_{}".format(str(datetime.datetime.now())[0:19].replace(":", "_"))
         os.makedirs(self.path)
 
 
-    def set_recombinatory_configuration(self, config: dict):
-        print('\n!!DO NOT USE RECOMBINATORY CONFIGURATION!!\n ')
-        #R_0 = np.arange(config['R0']['start'], config['R0']['stop'], config['R0']['step'])
-        #k = 10 ** np.linspace(np.log10(config['k']['start']), np.log10(config['k']['stop']), num=config['k']['num'])
-        #sigma = np.arange(config['sigma']['start'], config['sigma']['stop'], config['sigma']['step'])
-
-        R_0 = gamma.rvs(1.5, size=1000)
-        k = np.random.uniform(0, 1, 10)
-        sigma = np.random.uniform(12, 25, 10)
-
-        self.variable_couples = expandgrid(R_0, k, sigma, lst_var=['R0', 'k', 'sigma'])
-        self.seed = config['seed']
-        self.max_cases = config['max_cases']
-        self.max_time = config['max_time']
-        self.gamma_shape = config['gamma_shape']
-        self.n_simulation = len(self.variable_couples['R0'])
-        self.rel_tol = config['rel_tol']
-        self.configuration = config
+    # def set_recombinatory_configuration(self, config: dict):
+    #     print('\n!!DO NOT USE RECOMBINATORY CONFIGURATION!!\n ')
+    #     #R_0 = np.arange(config['R0']['start'], config['R0']['stop'], config['R0']['step'])
+    #     #k = 10 ** np.linspace(np.log10(config['k']['start']), np.log10(config['k']['stop']), num=config['k']['num'])
+    #     #sigma = np.arange(config['sigma']['start'], config['sigma']['stop'], config['sigma']['step'])
+    #
+    #     R_0 = gamma.rvs(1.5, size=1000)
+    #     k = np.random.uniform(0, 1, 10)
+    #     sigma = np.random.uniform(12, 25, 10)
+    #
+    #     self.variable_couples = expandgrid(R_0, k, sigma, lst_var=['R0', 'k', 'sigma'])
+    #     self.seed = config['seed']
+    #     self.max_cases = config['max_cases']
+    #     self.max_time = config['max_time']
+    #     # self.gamma_shape = config['gamma_shape']
+    #     self.n_simulation = len(self.variable_couples['R0'])
+    #     self.rel_tol = config['rel_tol']
+    #     self.configuration = config
 
     def set_pure_random_configuration(self, config: dict):
         self.pure_random_configuration = True
         self.seed = config['seed']
         self.max_cases = config['max_cases']
         self.max_time = config['max_time']
-        self.gamma_shape = config['gamma_shape']
+        # self.gamma_shape = config['gamma_shape']
         self.n_simulation = config['N_simulations']
         self.rel_tol = config['rel_tol']
         self.configuration = config
         if config['excess_outward_degree_distributions'][0] == 'NBinom':
-            self.configuration['params'] = ['R0', 'k', r'$\sigma$']
+            self.configuration['params'] = ['R0', 'k', r'$\sigma$', 'gamma_shape']
         elif config['excess_outward_degree_distributions'][0] == 'PowExpcut':
-            self.configuration['params'] = [r'$\kappa$', r'$\tau$', r'$\sigma$', r'$\alpha$']
+            self.configuration['params'] = [r'$\kappa$', r'$\tau$', r'$\sigma$', r'$\alpha$', 'gamma_shape']
         self.n_params = len(self.configuration['params'])
 
         self.draw_variables()
@@ -133,6 +134,9 @@ class Simulation:
         elif self.configuration['param_B']['distribution'] == 'normal':
             self.variable_couples['param_B'] = np.abs(norm.rvs(loc=self.configuration['param_B']['normal']['mean'],
                                                     scale=self.configuration['param_B']['normal']['std'], size=N))
+        elif self.configuration['param_B']['distribution'] == 'loguniform':
+            self.variable_couples['param_B'] = loguniform.rvs(self.configuration['param_B']['uniform']['low'],
+                                                              self.configuration['param_B']['uniform']['high'], size=N)
         else:
             raise InvalidDistribution('k')
         if self.configuration['sigma']['distribution'] == 'uniform':
@@ -141,6 +145,10 @@ class Simulation:
         if self.configuration['alpha']['distribution'] == 'uniform':
             self.variable_couples['alpha'] = np.random.uniform(low=self.configuration['alpha']['uniform']['low'],
                                                                high=self.configuration['alpha']['uniform']['high'], size=N)
+        if self.configuration['gamma_shape']['distribution'] == 'uniform':
+            self.variable_couples['gamma_shape'] = np.random.uniform(low=self.configuration['gamma_shape']['uniform']['low'],
+                                                               high=self.configuration['gamma_shape']['uniform']['high'], size=N)
+
     def run_simulations(self):
         print('Running ABC simulations...')
         self.temporary_data_array = np.zeros((10000, self.max_time+self.n_params), dtype=np.float32)  # create temporary array for result storing
@@ -151,11 +159,13 @@ class Simulation:
                 it_param_A = self.variable_couples['param_A'][i] # R0 or kappa
                 it_param_B = self.variable_couples['param_B'][i] # dispersion k or tau
                 it_sigma = self.variable_couples['sigma'][i]
+                it_gamma_shape = self.variable_couples['gamma_shape'][i]
                 it_alpha = self.variable_couples['alpha'][i]
             else:
-                it_param_A = self.variable_couples['param_A'][simulation]
-                it_param_B = self.variable_couples['param_B'][simulation]
-                it_sigma = self.variable_couples['sigma'][simulation]
+                print("Should not happen.")
+                # it_param_A = self.variable_couples['param_A'][simulation]
+                # it_param_B = self.variable_couples['param_B'][simulation]
+                # it_sigma = self.variable_couples['sigma'][simulation]
 
             new_cases = self.seed
             new_wave_time = [0] * self.seed
@@ -168,9 +178,12 @@ class Simulation:
                                                                                     # infected by the previous iteration cases
                 elif self.configuration['excess_outward_degree_distributions'][0] == 'PowExpcut':
                     out_degree_distr = fbs.PowExpcut()
-                    secondary = out_degree_distr.draw_random(tau=it_param_B, kappa=it_param_A, alpha=it_alpha, size=new_cases)
-                rate = self.gamma_shape / it_sigma
-                transmitted_times = gamma.rvs(a=self.gamma_shape, scale=1 / rate, size=np.sum(secondary))
+                    secondary = out_degree_distr.draw_random(tau=it_param_B, kappa=it_param_A, size=new_cases)
+                    # secondary = out_degree_distr.draw_random(tau=it_param_B, kappa=it_param_A, alpha=it_alpha, size=new_cases)
+                # rate = self.gamma_shape / it_sigma
+                # transmitted_times = gamma.rvs(a=self.gamma_shape, scale=1 / rate, size=np.sum(secondary))
+                rate = it_gamma_shape / it_sigma
+                transmitted_times = gamma.rvs(a=it_gamma_shape, scale=1 / rate, size=np.sum(secondary))
 
                 transmitters_times = []
                 for j, nb_receiver in enumerate(secondary):
@@ -188,9 +201,9 @@ class Simulation:
             epicurve = list(np.cumsum(histogram))
 
             if self.configuration['excess_outward_degree_distributions'][0] == 'NBinom':
-                self.temporary_data_array[i] = [it_param_A, it_param_B, it_sigma] + epicurve
+                self.temporary_data_array[i] = [it_param_A, it_param_B, it_sigma, it_gamma_shape] + epicurve
             elif self.configuration['excess_outward_degree_distributions'][0] == 'PowExpcut':
-                self.temporary_data_array[i] = [it_param_A, it_param_B, it_sigma, it_alpha] + epicurve
+                self.temporary_data_array[i] = [it_param_A, it_param_B, it_sigma, it_alpha, it_gamma_shape] + epicurve
 
             if (i+1) % 10000 == 0 and i > 0:
                 # saves and reset the temporay array every 10000 simulation, to optimize simulation speed
@@ -248,6 +261,3 @@ class Simulation:
 
 if __name__ == "__main__":
     print('\n')
-
-
-

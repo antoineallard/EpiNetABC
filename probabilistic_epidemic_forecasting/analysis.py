@@ -25,8 +25,8 @@ class Analysis:
         self.up_tol = None
         self.down_tol = None
 
-        confirmed_cases, suspected_cases = load_ebola_dataframes()
-        self.epidemic_dict = get_epicurve_dictionnary(confirmed_cases)      # You can here choose between suspected or confirmed cases as the epidemic curve
+        confirmed_cases, suspected_cases, combined_database = load_ebola_dataframes()
+        self.epidemic_dict = get_epicurve_dictionnary(combined_database)      # You can here choose between suspected or confirmed cases as the epidemic curve
 
 
     def reset_and_load_results_arrays(self):
@@ -55,9 +55,9 @@ class Analysis:
         plt.savefig(self.path + '/' + fig_name, dpi=600, bbox_inches='tight')
 
 
-    def compute_and_draw_small_size_components_distributions(self, ntwrk_d_distr, color, s_max, a=0.05, fig_name='small_comp_distr'):
+    def compute_and_draw_small_size_components_distributions(self, ntwrk_d_distr, color, s_max, a=0.05, fig_name='small_comp_distr', x_max=None):
         self.reset_and_load_results_arrays()
-        perc = compile_and_draw_small_component_distr(data_array=self.post_config_arr, ntwrk_degree_distr=ntwrk_d_distr, s_max=s_max, color=color, a=a)
+        perc = compile_and_draw_small_component_distr(data_array=self.post_config_arr, ntwrk_degree_distr=ntwrk_d_distr, s_max=s_max, color=color, a=a, x_max=x_max)
 
         if len(ntwrk_d_distr) == 2:
             saving_path = self.path + '/{}_'.format(str(a).replace('.', '_')) + fig_name
@@ -67,7 +67,7 @@ class Analysis:
             plt.title('Degree distribution : {}'.format(ntwrk_d_distr[0]))
 
         np.savetxt(saving_path + '.txt', np.hstack((np.arange(start=1, stop=perc.shape[1]+1).reshape(perc.shape[1], 1), perc.T)),
-                   header='Component size    2.5     25     50     75     97.5    mean', delimiter='    ')
+                   header='ComponentSize     2.5     25     50     75     97.5    mean', delimiter='    ')
         plt.savefig(saving_path + '.png', dpi=600, bbox_inches='tight')
 
 

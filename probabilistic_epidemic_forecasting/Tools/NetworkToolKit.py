@@ -15,6 +15,8 @@ class Undirected:
             self.degree_distr = fbs.PowExpcut()
         elif degree_distr == 'SpecialNBinom':
             self.degree_distr = fbs.SpecialNBinom()
+        elif degree_distr == 'SpecialPowExpcut':
+            self.degree_distr = fbs.SpecialPowExpcut()
         else:
             raise InvalidDistribution()
 

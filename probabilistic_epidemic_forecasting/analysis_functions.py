@@ -9,13 +9,14 @@ import matplotlib.dates as mdates
 
 
 def load_ebola_dataframes():
-    sheets = ["lab-confirmed_database.txt", "suspected_database.txt"]
+    sheets = ["lab-confirmed_database.txt", "suspected_database.txt", "combined_database.txt"]
     path = "../Epidemic_forecasting_data/"
 
     confirmed_df = pd.read_csv(path+sheets[0])
     suspected_df = pd.read_csv(path+sheets[1])
+    combined_df = pd.read_csv(path+sheets[2])
 
-    return confirmed_df, suspected_df
+    return confirmed_df, suspected_df, combined_df
 
 
 def get_epicurve_dictionnary(dataframe):
@@ -93,14 +94,14 @@ def draw_ABC_figure(simulation_array, config_array, projection_array, epi_dict, 
     fig_ax1.set_ylabel('Cases')
     fig_ax1.set_xlabel('Days since outbreak', labelpad=-5)
 
-    colors = ['#1a10ae', '#db0073', '#ff743a', '#edde55']
+    colors = ['#1a10ae', '#db0073', '#ff743a', '#edde55', '#1a10ae']
     for index, param in enumerate(meta_data['params']):
         fig_ax_param = fig.add_subplot(gs[1, index])
         param_post_distr = np.array(config_array[:, index], dtype=float)
         sns.kdeplot(param_post_distr, shade=True, cut=0, ax=fig_ax_param, color=colors[index])
         sns.rugplot(param_post_distr, ax=fig_ax_param, color='grey')
         fig_ax_param.set_xlabel(param)
-        fig_ax_param.set_yticks([])
+        # fig_ax_param.set_yticks([])
 
     #fig_ax5 = fig.add_subplot(gs[2, 0])
     #sns.kdeplot(projection_array[:, 0], shade=True, color='red', ax=fig_ax5, cut=0)

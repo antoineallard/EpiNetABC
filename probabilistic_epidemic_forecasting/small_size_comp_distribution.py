@@ -32,7 +32,7 @@ def compute_directed_distribution(degree_distr, a, s_max, **kwargs):
     return np.multiply(1/s_max, np.absolute(np.fft.fft(H_n_out_z)))
 
 
-def compile_and_draw_small_component_distr(data_array, ntwrk_degree_distr, s_max, color, a):
+def compile_and_draw_small_component_distr(data_array, ntwrk_degree_distr, s_max, color, a, x_max=None):
     fig, ax = plt.subplots()
     distribution_array = np.zeros((data_array.shape[0], s_max-1))
     x_data = np.arange(1, s_max)
@@ -55,7 +55,7 @@ def compile_and_draw_small_component_distr(data_array, ntwrk_degree_distr, s_max
                         + r'$\tilde{R0}$=' + '{:.2f},  '.format(np.median(data_array[:, 0]))
                         + r'$\tilde{k}$=' + '{:.2f}, N={}'.format(np.median(data_array[:, 1]), distribution_array.shape[0]))
 
-        elif imp_degree_distr == 'PowExpcut':
+        elif imp_degree_distr == 'PowExpcut' or imp_degree_distr =='SpecialPowExpcut':
             distribution_array[i, :] = computation_func(kappa=line[0], tau=line[1], alpha=line[3], degree_distr=ntwrk_degree_distr, a=a, s_max=s_max)[1:]
 
             if i == data_array.shape[0] - 1:
@@ -65,7 +65,10 @@ def compile_and_draw_small_component_distr(data_array, ntwrk_degree_distr, s_max
                         r'$\tilde{\tau}$=' + '{:.2f}, '.format(np.median(data_array[:, 1])) +
                         r'$\tilde{\alpha}$=' + '{:.2f},  '.format(np.median(data_array[:, 3])) + 'N={}'.format(distribution_array.shape[0]))
         ax.semilogy(x_data, distribution_array[i, :], alpha=0.05, color=color)
-    x_limit = s_max
+    if x_max == None:
+        x_limit = s_max
+    else:
+        x_limit = x_max
     percentile_and_mean_to_save = np.zeros((6, s_max-1))
 
     for index, perc in enumerate([2.5, 25, 50, 75, 97.5]):
@@ -73,6 +76,9 @@ def compile_and_draw_small_component_distr(data_array, ntwrk_degree_distr, s_max
         percentile_and_mean_to_save[index, :] = percentile_curve
         ax.semilogy(x_data, percentile_curve, color='black', linestyle='dotted', linewidth=1)
         ax.annotate('{}'.format(perc), fontsize=8, xy=(x_data[int(x_limit * perc/110)], percentile_curve[int(x_limit * perc/110)]))
+
+    exp_data = np.loadtxt('../Epidemic_forecasting_data/empirical_outbreak.dat')
+    ax.plot(exp_data[:, 0], exp_data[:, 1], ls="None", marker="o", mfc="None")
 
     percentile_and_mean_to_save[5, :] = mean_distribution
     plt.ylabel('Probability')

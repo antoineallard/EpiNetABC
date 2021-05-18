@@ -1,4 +1,5 @@
 import numpy as np
+import mpmath as mpm
 from mpmath import polylog
 from scipy.special import zeta, gamma, factorial
 
@@ -60,12 +61,40 @@ class SpecialNBinom:
             val = (1 - _p0) * ((1 - k) * k * R0**2 * (1 - (R0 * x)/(k + R0))**(-1 - k))/((k + R0)**2 * (1 - (k/(k + R0))**(1 - k)))
         return val
 
+
+class SpecialPowExpcut:
+    def p0(self, tau, kappa):
+        p0 = 1 - (Li2(np.exp(-1/kappa), tau - 1) - Li2(np.exp(-1/kappa), tau)) * Li2(np.exp(-1/kappa), tau+1) / Li2(np.exp(-1/kappa), tau)**2
+        if p0 < 0:
+            p0 = 0
+        if p0 > 1:
+            p0 = 1
+        return p0
+
+    def func(self, x, tau, kappa, alpha, **kwargs):
+        # tau = tau + 1
+        _p0 = self.p0(tau, kappa)
+        return _p0 + (1-_p0) * Li2(x*np.exp(-1/kappa), tau+1) / Li2(np.exp(-1/kappa), tau+1)
+
+    def dfunc(self, x, tau, kappa, **kwargs):
+        # tau = tau + 1
+        _p0 = self.p0(tau, kappa)
+        res = (1 - _p0) * Li2(x*np.exp(-1/kappa), tau) / (Li2(np.exp(-1/kappa), tau+1) * x)
+        return res
+
+    def d2func(self, x, tau, kappa, **kwargs):
+        # tau = tau + 1
+        _p0 = self.p0(tau, kappa)
+        res = (1 - _p0) * (Li2(x*np.exp(-1/kappa), tau-1) - Li2(x*np.exp(-1/kappa), tau)) / (Li2(np.exp(-1/kappa), tau+1) * x**2)
+        return res
+
+
 class PowExpcut:
     def func(self, x, tau, kappa, alpha, **kwargs):
          return alpha + (1-alpha) * Li(x*np.exp(-1/kappa), n=tau) / Li(np.exp(-1/kappa), n=tau)
 
     def dfunc(self, x, tau, kappa, alpha, **kwargs):
-        res = (1 - alpha) * Li(x*np.exp(-1/tau), n=tau-1) / (Li(np.exp(-1/kappa), n=tau) * x)
+        res = (1 - alpha) * Li(x*np.exp(-1/kappa), n=tau-1) / (Li(np.exp(-1/kappa), n=tau) * x)
         return res
 
     def d2func(self, x, tau, kappa , alpha, **kwargs):
@@ -88,8 +117,11 @@ class PowExpcut:
             res += list(rand_int[sel_vect])
             diff_size -= np.sum(sel_vect)
         result = res[:non_zero_size] + list(alpha_res)
-        return np.array(result)
+        # print(np.array(result) - 1)
+        return np.array(result) - 1
+        # return np.array(result)
 
+Li2 = np.frompyfunc(lambda z, t: mpm.fp.polylog(t, z), 2, 1)
 
 def Li(x, n): # nth polylogarithm of x
     if type(x) == np.float64:
@@ -123,7 +155,7 @@ def relaxation_method(func, u_0=None):
     else:
         u_i = .141592 * np.ones(u_0.shape)
         u = func(u_0)
-        while (not np.allclose(u, u_i, rtol=1e-08, atol=1e-10)):
+        while (not np.allclose(u.astype(complex), u_i.astype(complex), rtol=1e-08, atol=1e-10)):
             u = u_i
             u_i = func(u)
     return u

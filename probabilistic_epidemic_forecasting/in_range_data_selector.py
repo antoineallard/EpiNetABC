@@ -35,14 +35,15 @@ def load_dataframe(path, rel_tol, complete_path=None):
 
 
 def load_ebola_dataframes():
-    sheets = ["lab-confirmed_database.txt", "suspected_database.txt"]
+    sheets = ["lab-confirmed_database.txt", "suspected_database.txt", "combined_database.txt"]
     path = "../Epidemic_forecasting_data/"
     confirmed_df = pd.read_csv(path+sheets[0])
     suspected_df = pd.read_csv(path+sheets[1])
-    return confirmed_df, suspected_df
+    combined_df = pd.read_csv(path+sheets[2])
+    return confirmed_df, suspected_df, combined_df
 
 
-epicuvre_dictionnary = get_epicurve_dictionnary(load_ebola_dataframes()[0])
+epicuvre_dictionnary = get_epicurve_dictionnary(load_ebola_dataframes()[2])
 
 
 def get_simulation_arrays(dataframe, meta_data):
@@ -58,20 +59,20 @@ def get_simulation_arrays(dataframe, meta_data):
     return simulation_results_array, configuration_array, prediction_array
 
 
-def selected_within_stat_distance_simulation(simulation_array, rel_tolerance, simulation_lenght, epi_dict=epicuvre_dictionnary):
-    ebola_epicurve = np.array([[epi_dict[key] for key in epi_dict.keys()][:simulation_lenght], ]*simulation_array.shape[0])
-    mean_rel_diff_vector = np.mean(np.multiply(np.abs(simulation_array - ebola_epicurve), 1/ebola_epicurve), axis=1)
-    selection_vector = mean_rel_diff_vector < rel_tolerance
-    return selection_vector
+# def selected_within_stat_distance_simulation(simulation_array, rel_tolerance, simulation_lenght, epi_dict=epicuvre_dictionnary):
+#     ebola_epicurve = np.array([[epi_dict[key] for key in epi_dict.keys()][:simulation_lenght], ]*simulation_array.shape[0])
+#     mean_rel_diff_vector = np.mean(np.multiply(np.abs(simulation_array - ebola_epicurve), 1/ebola_epicurve), axis=1)
+#     selection_vector = mean_rel_diff_vector < rel_tolerance
+#     return selection_vector
 
 
-def asymmetric_selected_within_meaned_stat_distance(simulation_array, up_tol, down_tol, epi_dict=epicuvre_dictionnary):
-    ebola_epicurve = np.array([[epi_dict[key] for key in epi_dict.keys()][:simulation_array.shape[1]], ]*simulation_array.shape[0])
-    mean_rel_diff_vector = np.mean(np.multiply(simulation_array - ebola_epicurve, 1/ebola_epicurve), axis=1)
-    selection_vector = mean_rel_diff_vector > down_tol
-    up_selector = mean_rel_diff_vector > up_tol
-    selection_vector = selection_vector.astype(int) - up_selector.astype(int)
-    return selection_vector
+# def asymmetric_selected_within_meaned_stat_distance(simulation_array, up_tol, down_tol, epi_dict=epicuvre_dictionnary):
+#     ebola_epicurve = np.array([[epi_dict[key] for key in epi_dict.keys()][:simulation_array.shape[1]], ]*simulation_array.shape[0])
+#     mean_rel_diff_vector = np.mean(np.multiply(simulation_array - ebola_epicurve, 1/ebola_epicurve), axis=1)
+#     selection_vector = mean_rel_diff_vector > down_tol
+#     up_selector = mean_rel_diff_vector > up_tol
+#     selection_vector = selection_vector.astype(int) - up_selector.astype(int)
+#     return selection_vector
 
 def asymmetric_selected_within_max_stat_distance(simulation_array, up_tol, down_tol, n_eval, epi_dict=epicuvre_dictionnary):
     sim_lenght = simulation_array.shape[1]
