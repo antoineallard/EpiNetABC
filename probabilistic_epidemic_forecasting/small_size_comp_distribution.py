@@ -1,9 +1,9 @@
 from tqdm import tqdm
 
 
-from .Tools import FunctionBookshelf as fbs
-from .Tools import NetworkToolKit as ntk
-from .analysis_functions import *
+from Tools import FunctionBookshelf as fbs
+from Tools import NetworkToolKit as ntk
+from analysis_functions import *
 
 plt.rcParams.update({'font.size': 14})
 
