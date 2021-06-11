@@ -25,17 +25,17 @@ if __name__ == "__main__":
                    'sigma': {'distribution': 'uniform',   # Mean serial time between two infected generations [days]
                              'uniform': {'low': 10,
                                          'high': 25}},
-                   # 'gamma_shape': 2,                      # shape of the gamma serial time distribution
-                   'gamma_shape': {'distribution': 'uniform',   # Mean serial time between two infected generations [days]
+
+                   'gamma_shape': {'distribution': 'uniform',   # definition of gamma_shape
                                    'uniform': {'low': 0.2,
                                                'high': 8.}},
 
                    'seed': 1,                             # Number of initial infected persons
                    'max_cases': 1e4,                      # Maximum cases before the simulation is stopped
-                   'max_time': 90,                        # Maximum simulation days
+                   'max_time': 120,                        # Maximum simulation days
 
                    'rel_tol': 0.30,                       # Relative tolerance between real curve and simulated
-                   'N_simulations': 20000,                # Must be > 10000
+                   'N_simulations': 750,                # Must be > 10000
 
                    'excess_outward_degree_distributions': ['NBinom'],  # Secondary infections
                    'notes': ''}
