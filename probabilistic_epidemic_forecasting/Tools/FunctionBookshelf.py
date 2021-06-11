@@ -148,7 +148,7 @@ def relaxation_method(func, u_0=None):
     if type(u_0) == float:
         err = 1
         u = func(u_0)
-        while err > 1e-10:
+        while err > 1e-14:
             u_i = func(u)
             u = u_i
             err = np.abs(u - u_i)
