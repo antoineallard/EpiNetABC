@@ -57,7 +57,7 @@ class Analysis:
 
     def compute_and_draw_small_size_components_distributions(self, ntwrk_d_distr, color, s_max, a=0.05, fig_name='small_comp_distr', x_max=None):
         self.reset_and_load_results_arrays()
-        perc = compile_and_draw_small_component_distr(data_array=self.post_config_arr, ntwrk_degree_distr=ntwrk_d_distr, s_max=s_max, color=color, a=a, x_max=x_max)
+        perc = compile_and_draw_small_component_distr(data_array=self.post_config_arr, degree_distr=ntwrk_d_distr, s_max=s_max, color=color, a=a, x_max=x_max)
 
         if len(ntwrk_d_distr) == 2:
             saving_path = self.path + '/{}_'.format(str(a).replace('.', '_')) + fig_name
