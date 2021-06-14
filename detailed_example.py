@@ -1,4 +1,5 @@
 from probabilistic_epidemic_forecasting import Simulation, Analysis
+import numpy as np
 
 if __name__ == "__main__":
 
@@ -28,28 +29,25 @@ if __name__ == "__main__":
 
                    'gamma_shape': {'distribution': 'uniform',   # definition of gamma_shape
                                    'uniform': {'low': 0.2,
-                                               'high': 8.}},
+                                               'high': 2.}},
 
                    'seed': 1,                             # Number of initial infected persons
                    'max_cases': 1e4,                      # Maximum cases before the simulation is stopped
-                   'max_time': 120,                        # Maximum simulation days
+                   'max_time': 100,                        # Maximum simulation days
 
-                   'rel_tol': 0.30,                       # Relative tolerance between real curve and simulated
-                   'N_simulations': 750,                # Must be > 10000
+                   'rel_tol': 0.3,                       # Relative tolerance between real curve and simulated
+                   'N_simulations': 5000,                # Must be > 10000
 
                    'excess_outward_degree_distributions': ['NBinom'],  # Secondary infections
+                   'tolerances': [[100],[30]], #Refined windows of tolerance [[day,day,day...],[tol,tol,tol...]]
                    'notes': ''}
 
-    simulation_example = Simulation()
-    simulation_example.set_pure_random_configuration(config=config_dict)
-    simulation_example.save_configuration()
+    simulation_example = Simulation(config_dict)
     simulation_example.run_simulations()
     simulation_example.run_undirected_contagion_network_projection()
-    #simulation_example.run_directed_contagion_network_projection(a_values = [0.0, 0.25, 0.5, 0.75, 1.0])
-    path_to_results_folder = simulation_example.save_simulation_results(keep_rejected_simulations=False)  # Recommended
-
-    analysis_example = Analysis(path_to_results_folder)
-    analysis_example.refine_tolerance(up_tol=0.30, down_tol=-0.30, n_eval=1)  # Equidistant evaluations, excluding day 0
-    analysis_example.generate_prior_posterior_parameter_distributions_figure()
-    analysis_example.generate_ABC_figure()
-    analysis_example.compute_and_draw_small_size_components_distributions(ntwrk_d_distr=['Poisson', 'NBinom'], color='orange', s_max=64, a=0.05)
+    simulation_example.save_simulation_results(keep_rejected_simulations=True)  # Recommended
+    simulation_example.refine_tolerance()  # Equidistant evaluations, excluding day 0
+    simulation_example.generate_prior_posterior_parameter_distributions_figure()
+    simulation_example.generate_ABC_figure()
+    simulation_example.compute_and_draw_small_size_components_distributions(ntwrk_d_distr=['Poisson', 'NBinom'], color='orange', s_max=64, a=0.05)
+    

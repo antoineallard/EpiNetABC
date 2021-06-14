@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 
 from .analysis_functions import *
 from .small_size_comp_distribution import compile_and_draw_small_component_distr
-from .in_range_data_selector import multiple_asymmetric_selector
+from . import in_range_data_selector as ir
 
 plt.rcParams["legend.frameon"] = False
 plt.rcParams["legend.fancybox"] = False
@@ -12,12 +12,13 @@ plt.rcParams["legend.fontsize"] = 'xx-small'
 
 class Analysis:
 
-    def __init__(self, path_to_results_folder):
+    def __init__(self, path_to_results_folder, config_dict, dataframe):
         self.path = path_to_results_folder
-        self.meta_data = load_simulation_configuration_dict(self.path)
-        self.raw_results_path = '{}/tol_{}_simulation_results.txt'.format(self.path, str(self.meta_data['rel_tol']).replace('.', '_'))
+        self.configuration = config_dict
+        self.raw_results_path = 'simulation_results.txt'.format(self.path)
         self.refined_results_path = None
-
+        self.dataframe = dataframe
+        self.tolerances = config_dict['tolerances']
         self.simulation_arr = None
         self.post_config_arr = None
         self.projection_arr = None
@@ -26,8 +27,9 @@ class Analysis:
         self.down_tol = None
 
         confirmed_cases, suspected_cases, combined_database = load_ebola_dataframes()
-        self.epidemic_dict = get_epicurve_dictionnary(combined_database)      # You can here choose between suspected or confirmed cases as the epidemic curve
+        self.real_epicurve = get_epicurve(combined_database)[0]
 
+        self.n_params = 4
 
     def reset_and_load_results_arrays(self):
         self.simulation_arr, self.post_config_arr, self.projection_arr = None, None, None
@@ -35,23 +37,19 @@ class Analysis:
             complete_path = self.refined_results_path
         else:                                                                   # or use raw results
             complete_path = self.raw_results_path
-        self.simulation_arr, self.post_config_arr, self.projection_arr = get_simulation_arrays_from_dataframe(load_results_dataframe(complete_path=complete_path), self.meta_data)
-
-    def refine_tolerance(self, up_tol, down_tol, n_eval):
-        self.up_tol, self.down_tol = up_tol, down_tol
-        self.refined_results_path = multiple_asymmetric_selector(path=self.path, up_tol=up_tol, down_tol=down_tol, n_eval=n_eval)
+        self.simulation_arr, self.post_config_arr, self.projection_arr = get_simulation_arrays_from_dataframe(load_results_dataframe(complete_path=complete_path), self.configuration)
 
     def generate_prior_posterior_parameter_distributions_figure(self, fig_name='ant_post_param_distr.png'):
         prior_config_arr = np.loadtxt(self.path + '/explored_parameters.txt')
         self.reset_and_load_results_arrays()
-        draw_prior_posterior_distributions(prior_config_arr, self.post_config_arr, self.meta_data)
+        draw_prior_posterior_distributions(prior_config_arr, self.post_config_arr, self.configuration)
         plt.savefig(self.path + '/' + fig_name, dpi=600, bbox_inches='tight')
 
 
     def generate_ABC_figure(self, fig_name='ABC_figure.png'):
         self.reset_and_load_results_arrays()
-        draw_ABC_figure(self.simulation_arr, self.post_config_arr, self.projection_arr, self.epidemic_dict,
-                        self.meta_data, self.up_tol, self.down_tol, self.meta_data['rel_tol'])
+        draw_ABC_figure(self.simulation_arr, self.post_config_arr, self.projection_arr, self.real_epicurve,
+                        self.configuration, self.up_tol, self.down_tol, self.configuration['rel_tol'])
         plt.savefig(self.path + '/' + fig_name, dpi=600, bbox_inches='tight')
 
 
