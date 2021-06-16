@@ -3,7 +3,8 @@ import scipy as sp
 import scipy.special
 import mpmath as mpm
 import matplotlib.pyplot as plt
-import time
+
+from .Tools import FunctionBookshelf as fbs
 
 ParameterError = ValueError("Parameter out of range.")
 
@@ -22,16 +23,20 @@ class NBinom(object):
         self.gamma_shape = None
         
     def set_params(self, params):
-        self.set_p0(0.45)
         self.set_param_A(params[0])
         self.set_param_B(params[1])
-        self.set_sigma(params[2])
-        self.set_gamma_shape(params[3])
+        if len(params) > 2:
+            self.set_sigma(params[2])
+            self.set_gamma_shape(params[3])
+        self.set_p0()
 
-    def set_p0(self, p0):
-        if p0 < 0 or p0 > 1:
-            raise(ParameterError)
-        self.p0 = p0
+    def set_p0(self):
+        if np.isclose(self.k, 1, atol=1e-8):
+            self.p0 = 1 - np.log(1 + self.R0)
+        else:
+            self.p0 = 1 - (self.k * ((self.k / (self.k + self.R0)) ** (self.k - 1) - 1) / (1 - self.k))
+        if self.p0 < 0:
+            self.p0 = 0
     
     def set_param_A(self, R0):
         if R0 <= 0:
@@ -84,3 +89,27 @@ class NBinom(object):
             frac_5 = (1 + self.R0 / self.k) ** (-s * self.k - s + 2)
             distribution.append(frac_1 * frac_2 * frac_3 * frac_4 * frac_5)
         return distribution
+
+    def calculate_final_size(self):
+        '''
+        Calculates final size of epidemic: 
+        '''
+        u = fbs.relaxation_method(self.G1, float(1))
+        R_infinity = 1 - self.G0(u)
+        return R_infinity
+
+'''
+For futur distributions
+
+def compute_undirected_distribution(s_max, degree_distr, **epidedmic_parameters):
+    #Compute small composants size distributions with FFT method
+    #Params: s_max: maximum comp size evaluated (int), degree_distr: Type of degree distribution(str)(Poisson, PowExpcut, NBinom or SpecialNBinom), 
+    #        epidedmic_parameters: Parameters associated to the type of degree distribution 
+    #Returns: Array containing distribution of probabilities of sizes of small-sized comp
+    network = ntk.Undirected(degree_distr)
+    z = np.exp(2j * np.pi * np.arange(s_max) / s_max)
+    get_H_1 = lambda _H_1: np.multiply(z, network.G_1(x=_H_1, **epidedmic_parameters))
+    H_1 = fb.relaxation_method(func=get_H_1, u_0=np.ones(s_max))
+    H_0_z = np.multiply(z, network.G_0(x=H_1, **epidedmic_parameters))
+    return np.multiply(1/s_max, np.absolute(np.fft.fft(H_0_z)))
+'''
