@@ -61,24 +61,7 @@ def load_Pypline_dataframe(simulation_index):
     return dataframe
 
 
-def simulate_epidemic_size(dataframe, degree_distr):
-    '''
-    Computes the projected final epidemic size (ratio) for each succesful simulation's set of parameters
 
-    Params: dataframe: A panda dataframe containing the epidemic succesful simulations, degree_distr(str): Poisson, NBinom etc.
-
-    Returns: The dataframe with added column 
-    '''
-    if degree_distr == 'PowExpcut':
-        final_size_estimations = np.zeros(dataframe.shape[0]) # Non implémenté ????
-    else:
-        final_size_estimations = []
-        for row in tqdm(dataframe.itertuples()):
-            R_0 = row[1]
-            k = row[2]
-            final_size = calculate_final_size(R_0, k, degree_distr)
-            final_size_estimations.append(final_size)
-    return final_size_estimations
 
 
 if __name__ == "__main__":
