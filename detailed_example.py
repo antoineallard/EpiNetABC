@@ -34,9 +34,9 @@ if __name__ == "__main__":
                    'seed': 1,                                          # Number of initial infected persons
                    'max_cases': 1e4,                                   # Maximum cases before the simulation is stopped
                    'max_time': 100,                                    # Maximum simulation days (day 0 included)
-                   'N_simulations': 20000,                              # Total number of iteration in ABC 
+                   'N_simulations': 5000,                              # Total number of iteration in ABC 
                    'excess_outward_degree_distributions': ['NBinom'],  # Secondary infections
-                   'tolerances': [[60,75,100],[50,40,30]],                   # Refined windows of tolerance [[day,day,day...],[tol,tol,tol...]]
+                   'tolerances': [[60,75,100],[60,50,40]],                   # Refined windows of tolerance [[day,day,day...],[tol,tol,tol...]]
                    'notes': ''}
 
     simulation_example = Simulation(config_dict)
