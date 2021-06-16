@@ -11,8 +11,6 @@ import matplotlib.pyplot as plt
 import time
 
 # local imports
-from .undirected_projection import simulate_epidemic_size
-from .Tools import FunctionBookshelf as fbs
 from .analysis_functions import *
 from . import excess_degree_distribution as ob
 
@@ -247,9 +245,28 @@ class Simulation:
         '''
         Adds network style computed projections of epidemic final size to the dataframe (extra column)
         '''
-        print('Running undirected contagion network projection...')
-        final_size_estimations = simulate_epidemic_size(self.dataframe, self.degree_dist)
+        final_size_estimations = self.simulate_epidemic_size()
         self.dataframe.insert(self.dataframe.shape[1], 'Undirected_final_size_estimation', final_size_estimations)
+
+    def simulate_epidemic_size(self):
+        '''
+        Computes the projected final epidemic size (ratio) for each succesful simulation's set of parameters
+
+        Params: dataframe: A panda dataframe containing the epidemic succesful simulations, degree_distr(str): Poisson, NBinom etc.
+
+        Returns: The dataframe with added column 
+        '''
+        final_size_estimations = []
+        for row in tqdm(self.dataframe.itertuples()):
+            params = []
+            for i in range(self.n_params-2):
+                params.append(row[i+1])
+            self.EDD_obj.set_params(params)
+            final_size = self.EDD_obj.calculate_final_size() #ne fonctionn pas pour l'instant, à voir demain (16 juin)
+            print(final_size)
+            time.sleep(2)
+            final_size_estimations.append(final_size)
+        return final_size_estimations
 
     # ============================================ #
     #      Rejection of undesired simulations      #
@@ -261,6 +278,7 @@ class Simulation:
         '''
         Redefines windows of tolerance for the simulation and writes a new .txt containing only refined succesful simulations
         '''
+        print('Rejecting invalid simulation according to refined tolerances...')
         self.refined_results_path, self.refined_dataframe = self.multiple_asymmetric_selector(path=self.path)
         self.refined_dataframe.to_csv(self.refined_results_path)
 
@@ -342,6 +360,7 @@ class Simulation:
     # ============================================ #
 
     def compute_and_draw_small_size_components_distributions(self, color, s_max, a=0.05, fig_name='small_comp_distr', x_max=None):
+        print('Computing small components distribution')
         self.reset_and_load_results_arrays()
         perc = self.compile_and_draw_small_component_distr(s_max=s_max, color=color, x_max=x_max)
         saving_path = self.path + '/undirected_' + fig_name
@@ -407,7 +426,7 @@ class Simulation:
         plt.ylabel('Probability')
         plt.xlabel('Component size')
         plt.legend()
-        plt.ylim([min(percentile_curve), 1])
+        plt.ylim([min(percentile_curve[1:]), 1])
         plt.xlim([0, x_limit])
         return percentile_and_mean_to_save
 
