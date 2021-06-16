@@ -8,12 +8,13 @@ from tqdm import tqdm
 from scipy.stats import nbinom, gamma, norm, loguniform
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
+import time
 
 # local imports
 from .undirected_projection import simulate_epidemic_size
 from .Tools import FunctionBookshelf as fbs
 from .analysis_functions import *
-from .small_size_comp_distribution import compile_and_draw_small_component_distr
+from . import excess_degree_distribution as ob
 
 def load_ebola_dataframes():
     sheets = ["lab-confirmed_database.txt", "suspected_database.txt", "combined_database.txt"]
@@ -38,6 +39,16 @@ class InvalidDistribution(Exception):
 
 
 class Simulation:
+    '''
+    Main class of the project used to compute the ABC, the small comp sized distribution, the standard epidemic size projection
+    and produce figures to illustrates the results.
+    '''
+    
+    
+    # ============================================ #
+    #       Initialization of parameters           #
+    # ============================================ #
+
 
     def __init__(self, config_dict):
 
@@ -45,19 +56,22 @@ class Simulation:
         self.max_cases = config_dict['max_cases']                                       # Maximum number of cases
         self.max_time = config_dict['max_time']                                         # Maximum time of the simulation
         self.n_simulation = config_dict['N_simulations']                                # Number of simulation
-        self.rel_tol = config_dict['rel_tol']                                           # Initial tolerance to ligthen calculations
         self.variable_couples = {}                                                      # Dictionnary containing all the variable couple
         self.degree_dist = config_dict['excess_outward_degree_distributions'][0]        # Degree distribution of network
         self.tolerances = config_dict['tolerances']                                     # Refined windows of tolerance
-        self.configuration = config_dict
+        self.configuration = config_dict                                                # Rest of dictionnary for param distributions
         self.real_epicurve = get_epicurve(load_ebola_dataframes()[2])[0]
         
+        #EDD_obj : Excess Degree Distribution object
         if self.degree_dist == 'NBinom':
-            self.param_names = ['R0', 'k', r'$\sigma$', 'gamma_shape']
-        elif self.degree_dist == 'PowExpcut':
+            self.EDD_obj = ob.NBinom()
+            
+
+        if self.degree_dist == 'PowExpcut':
             self.param_names = [r'$\kappa$', r'$\tau$', r'$\sigma$', r'$\alpha$', 'gamma_shape']
-        self.n_params = len(self.param_names)
-        self.configuration['params'] = self.param_names
+
+        self.param_names = self.EDD_obj.params
+        self.n_params = self.EDD_obj.num_param
         self.draw_variables()
 
         self.refined_results_path = None 
@@ -70,6 +84,10 @@ class Simulation:
         self.path = "../Epidemic_forecasting_data/simulation_{}".format(str(datetime.datetime.now())[0:19].replace(":", "_"))
         os.makedirs(self.path)
 
+
+    # ================================ #
+    # Approximate Bayesian computation #
+    # ================================ #
 
     def draw_variables(self, N=10000):
         '''
@@ -118,11 +136,14 @@ class Simulation:
         for simulation in tqdm(range(self.n_simulation)):
 
             # Initialize each parameters
-            it_param_A = self.variable_couples['param_A'][i] # R0 or kappa
-            it_param_B = self.variable_couples['param_B'][i] # dispersion k or tau
-            it_sigma = self.variable_couples['sigma'][i]
-            it_gamma_shape = self.variable_couples['gamma_shape'][i]
-            it_alpha = self.variable_couples['alpha'][i]
+            
+            self.EDD_obj.set_param_A(self.variable_couples['param_A'][i])           # R0 or kappa
+            self.EDD_obj.set_param_B(self.variable_couples['param_B'][i])           # dispersion k or tau
+            self.EDD_obj.set_alpha(self.variable_couples['alpha'][i])               
+            self.EDD_obj.set_sigma(self.variable_couples['sigma'][i])               
+            self.EDD_obj.set_gamma_shape(self.variable_couples['gamma_shape'][i])
+            
+            
 
             # Initialize variables holding number of new cases and lists of infected times (total and new)
             new_cases = self.seed
@@ -131,18 +152,13 @@ class Simulation:
 
             #Loop until we reached either 0 new cases or maximum cases
             while 0 < new_cases and len(all_infected_times) < self.max_cases:
-                if self.configuration['excess_outward_degree_distributions'][0] == 'NBinom':
-                    prob_p = it_param_B / (it_param_A + it_param_B)                 # Probability p
-                    secondary = nbinom.rvs(n=it_param_B, p=prob_p, size=new_cases)  # This vector represents the number of person newly
-                                                                                    # infected by each infected individual of the previous generation
-                elif self.configuration['excess_outward_degree_distributions'][0] == 'PowExpcut':
-                    out_degree_distr = fbs.PowExpcut()
-                    secondary = out_degree_distr.draw_random(tau=it_param_B, kappa=it_param_A, size=new_cases)
-                
+
+                secondary = self.EDD_obj.draw_random(new_cases) #Secondary cases from EDD
+
                 # Initialize lists of transmitters times and transmitted times i.e the times (in days) at which each transmitters were infected relative to 
                 # the begginning of the epidemic and the times (in days) at which each new infected were infected relative to their infectors
-                rate = it_gamma_shape / it_sigma 
-                transmitted_times = gamma.rvs(a=it_gamma_shape, scale=1 / rate, size=np.sum(secondary)) 
+                rate = self.EDD_obj.gamma_shape / self.EDD_obj.sigma
+                transmitted_times = gamma.rvs(a=self.EDD_obj.gamma_shape, scale=1 / rate, size=np.sum(secondary)) 
                 transmitters_times = [] 
                 for j, nb_receiver in enumerate(secondary):
                     transmitters_times += [new_wave_times[j]]*nb_receiver
@@ -158,10 +174,8 @@ class Simulation:
             histogram, bin_edges = np.histogram(all_infected_times, bins=np.arange(self.max_time + 1)) #Histogramme des temps d'infection
             epicurve = list(np.cumsum(histogram))
 
-            if self.configuration['excess_outward_degree_distributions'][0] == 'NBinom':
-                self.temporary_data_array[i] = [it_param_A, it_param_B, it_sigma, it_gamma_shape] + epicurve
-            elif self.configuration['excess_outward_degree_distributions'][0] == 'PowExpcut':
-                self.temporary_data_array[i] = [it_param_A, it_param_B, it_sigma, it_alpha, it_gamma_shape] + epicurve
+            self.temporary_data_array[i] = self.EDD_obj.params_values + epicurve
+
 
             if (i+1) % 10000 == 0 and i > 0:
                 # saves and reset the temporay array every 10000 simulation, to optimize simulation speed
@@ -187,7 +201,7 @@ class Simulation:
         '''
         real_array = np.array([self.real_epicurve[self.max_time] for i in range(len(simulation_array))])
         mean_rel_diff_vector = np.multiply(np.abs(simulation_array[:, -1] - real_array), 1/(real_array))
-        selection_vector = mean_rel_diff_vector < self.rel_tol
+        selection_vector = mean_rel_diff_vector < self.tolerances[1][-1]/100
         return selection_vector
 
     def save_and_reset_temporary_array(self):
@@ -214,16 +228,6 @@ class Simulation:
         with open("{}/simulation_results.txt".format(self.path), "ab") as file:
            np.savetxt(file, self.temporary_data_array[selection_vector, :self.max_time+self.n_params])
 
-    def run_undirected_contagion_network_projection(self):
-        '''
-        Adds network style computed projections of epidemic final size to the dataframe (extra column)
-        '''
-        print('Running undirected contagion network projection...')
-        final_size_estimations = simulate_epidemic_size(self.dataframe, self.degree_dist)
-        self.dataframe.insert(self.dataframe.shape[1], 'Undirected_final_size_estimation', final_size_estimations)
-
-
-
     def save_simulation_results(self, keep_rejected_simulations=False):
         '''
         Remove non accepted simulations data and transforms data in .csv
@@ -234,6 +238,24 @@ class Simulation:
         saving_path = self.path+'/simulation_results.txt'
         self.dataframe.to_csv(saving_path)
         print('Simulation results saved: {} '.format(saving_path))
+
+    # ============================================ #
+    # Projection calculation with standard methods #
+    # ============================================ #
+
+    def run_undirected_contagion_network_projection(self):
+        '''
+        Adds network style computed projections of epidemic final size to the dataframe (extra column)
+        '''
+        print('Running undirected contagion network projection...')
+        final_size_estimations = simulate_epidemic_size(self.dataframe, self.degree_dist)
+        self.dataframe.insert(self.dataframe.shape[1], 'Undirected_final_size_estimation', final_size_estimations)
+
+    # ============================================ #
+    #      Rejection of undesired simulations      #
+    # ============================================ #
+
+
         
     def refine_tolerance(self):
         '''
@@ -264,7 +286,7 @@ class Simulation:
         Returns a tuple containing the simulation results array and then the parameters array
         '''
         data_array = self.dataframe.to_numpy()
-        sim_lenght = self.configuration['max_time']
+        sim_lenght = self.max_time
         simulation_results_array = data_array[:, self.n_params: self.n_params+sim_lenght]
         configuration_array = data_array[:, :self.n_params]
         return simulation_results_array, configuration_array
@@ -293,6 +315,11 @@ class Simulation:
                 selection_vector = np.append(selection_vector, False)
         return selection_vector
 
+    # ============================================ #
+    #             Figure generation                #
+    # ============================================ #
+
+
     def reset_and_load_results_arrays(self):
         self.simulation_array, self.post_config_array, self.projection_array = None, None, None
         self.simulation_array, self.post_config_array, self.projection_array = get_simulation_arrays_from_dataframe(self.refined_dataframe, self.n_params)
@@ -300,31 +327,89 @@ class Simulation:
     def generate_prior_posterior_parameter_distributions_figure(self, fig_name='prior_&_posterior_param_distr.png'):
         prior_config_array = np.loadtxt(self.path + '/explored_parameters.txt')
         self.reset_and_load_results_arrays()
-        draw_prior_posterior_distributions(prior_config_array, self.post_config_array, self.configuration)
+        draw_prior_posterior_distributions(prior_config_array, self.post_config_array, self.param_names)
         plt.savefig(self.path + '/' + fig_name, dpi=600, bbox_inches='tight')
 
 
     def generate_ABC_figure(self, fig_name='ABC_figure.png'):
         self.reset_and_load_results_arrays()
         draw_ABC_figure(self.simulation_array, self.post_config_array,  self.real_epicurve,
-                        self.configuration, self.tolerances[1][-1])
+                        self.EDD_obj.params,self.max_time, self.tolerances, self.n_simulation)
         plt.savefig(self.path + '/' + fig_name, dpi=600, bbox_inches='tight')
 
+    # ============================================ #
+    #        Small composants distribution         #
+    # ============================================ #
 
-    def compute_and_draw_small_size_components_distributions(self, ntwrk_d_distr, color, s_max, a=0.05, fig_name='small_comp_distr', x_max=None):
+    def compute_and_draw_small_size_components_distributions(self, color, s_max, a=0.05, fig_name='small_comp_distr', x_max=None):
         self.reset_and_load_results_arrays()
-        perc = compile_and_draw_small_component_distr(data_array=self.post_config_array, degree_distr=ntwrk_d_distr, s_max=s_max, color=color, a=a, x_max=x_max)
-
-        if len(ntwrk_d_distr) == 2:
-            saving_path = self.path + '/{}_'.format(str(a).replace('.', '_')) + fig_name
-            plt.title('In degree : {} \n Out degree : {}'.format(str(ntwrk_d_distr[0]), str(ntwrk_d_distr[1])) + ' \n a = {}'.format(a), fontsize=8)
-        else:
-            saving_path = self.path + '/undirected_' + fig_name
-            plt.title('Degree distribution : {}'.format(ntwrk_d_distr[0]))
+        perc = self.compile_and_draw_small_component_distr(s_max=s_max, color=color, x_max=x_max)
+        saving_path = self.path + '/undirected_' + fig_name
+        plt.title('Degree distribution : {}'.format(self.degree_dist))
 
         np.savetxt(saving_path + '.txt', np.hstack((np.arange(start=1, stop=perc.shape[1]+1).reshape(perc.shape[1], 1), perc.T)),
                    header='ComponentSize     2.5     25     50     75     97.5    mean', delimiter='    ')
         plt.savefig(saving_path + '.png', dpi=600, bbox_inches='tight')
+
+    def compile_and_draw_small_component_distr(self, s_max, color, x_max=None, undirected=True):
+        '''
+        Compile and draw small component using pyplot
+
+        Params: parameters(array): infered parameters from ABC, degree_distr: Type of degree distribution(Poisson, PowExpcut, NBinom or SpecialNBinom)(Tuple), 
+                s_max: maximum comp size evaluated (int), color(str): color of the drawn small comp distr, , 
+                
+
+        Returns: Array containing distribution of probabilities of sizes of small-sized comp
+        '''
+        fig, ax = plt.subplots(figsize=(12, 6.75))
+        distribution_array = np.zeros((self.post_config_array.shape[0], s_max-1))
+        x_data = np.arange(1, s_max)
+
+        
+        for simul, param in tqdm(enumerate(self.post_config_array)):
+            #compute cmall comp distribution
+            self.EDD_obj.set_params(param)
+            distribution_array[simul, :] = self.EDD_obj.small_comp_dist(s_max)
+            label = None
+            if simul == 1:
+                label = 'simulated small comp size'
+            #plot of each curves
+            ax.semilogy(x_data, distribution_array[simul, :], alpha=0.15, color=color, label=label)
+        
+        #compute mean of infered parameters
+        mean_distribution = np.mean(distribution_array, axis=0)
+
+        #Label creation
+        param_tilde = [self.EDD_obj.label[i]+ '{:.2f},  '.format(np.median(self.post_config_array[:, i])) for i in range(len(self.EDD_obj.label))]
+        means = ''
+        for i in param_tilde:
+            means += i
+            means += ' '
+        label = f'Mean  {means} N={np.median(distribution_array.shape[0])}'
+
+        #plot of mean curves
+        ax.semilogy(x_data, mean_distribution, color='black', label=label)
+
+            
+        if x_max == None:
+            x_limit = s_max
+        else:
+            x_limit = x_max
+        percentile_and_mean_to_save = np.zeros((6, s_max-1))
+
+        for index, perc in enumerate([ 25, 50, 75, 97.5, 2.5]):
+            percentile_curve = np.percentile(distribution_array, q=perc, axis=0)
+            percentile_and_mean_to_save[index, :] = percentile_curve
+            ax.semilogy(x_data, percentile_curve, color='black', linestyle='dotted', linewidth=1)
+            ax.annotate('{}'.format(perc), fontsize=8, xy=(x_data[int(x_limit * perc/110)], percentile_curve[int(x_limit * perc/110)]))
+
+        percentile_and_mean_to_save[5, :] = mean_distribution
+        plt.ylabel('Probability')
+        plt.xlabel('Component size')
+        plt.legend()
+        plt.ylim([min(percentile_curve), 1])
+        plt.xlim([0, x_limit])
+        return percentile_and_mean_to_save
 
 
 if __name__ == "__main__":
