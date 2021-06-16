@@ -117,9 +117,7 @@ class PowExpcut:
             res += list(rand_int[sel_vect])
             diff_size -= np.sum(sel_vect)
         result = res[:non_zero_size] + list(alpha_res)
-        # print(np.array(result) - 1)
         return np.array(result) - 1
-        # return np.array(result)
 
 Li2 = np.frompyfunc(lambda z, t: mpm.fp.polylog(t, z), 2, 1)
 
