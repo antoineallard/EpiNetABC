@@ -11,7 +11,7 @@ def calculate_p0(R0, k):
     '''
     Why is this here ? depends on the distribution no ?
     '''
-    if k == 1:
+    if np.isclose(k, 1, atol=1e-7):
         p0 = 1 - np.log(1 + R0)
     else:
         p0 = 1 - (k * ((k / (k + R0)) ** (k - 1) - 1) / (1 - k))
