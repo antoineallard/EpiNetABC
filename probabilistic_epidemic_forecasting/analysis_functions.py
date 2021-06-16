@@ -3,8 +3,6 @@ import matplotlib.pyplot as plt
 import matplotlib.transforms as transforms
 import seaborn as sns
 import pandas as pd
-import pickle
-import json
 import matplotlib.dates as mdates
 
 
@@ -50,12 +48,17 @@ def get_simulation_arrays_from_dataframe(dataframe, n_params):
     return simulation_results_array, configuration_array, prediction_array
 
 
-def draw_prior_posterior_distributions(prior_configuration_array, posterior_configuration_array, meta_data):
-    fig, ax = plt.subplots(2, len(meta_data['params']), figsize=(9, 7))
+def draw_prior_posterior_distributions(prior_configuration_array, posterior_configuration_array, param_names):
+    '''
+    Generates figure showing prior and posterior distributions of parameters
+
+    params: prior_config_array, osterior_configuration_array, param_names(list): contains param_names(str)
+    '''
+    fig, ax = plt.subplots(2, len(param_names), figsize=(9, 7))
     colors = ['#1a10ae', '#db0073', '#ff743a', '#edde55']
     ax[0, 0].set_ylabel('PRIOR', fontsize=20)
     ax[1, 0].set_ylabel('POSTERIOR', fontsize=20)
-    for index, param in enumerate(meta_data['params']):
+    for index, param in enumerate(param_names):
         prior_distr, post_distr = prior_configuration_array[:, index], posterior_configuration_array[:, index]
         medians = [np.median(prior_distr), np.median(post_distr)]
         sns.kdeplot(prior_distr, shade=True, ax=ax[0, index], cut=0, alpha=0.50, color=colors[index])
@@ -67,45 +70,44 @@ def draw_prior_posterior_distributions(prior_configuration_array, posterior_conf
                 transform=transforms.blended_transform_factory(ax[_index, index].transData, ax[_index, index].transAxes))
             ax[_index, index].set_yticks([])
 
-def draw_ABC_figure(simulation_array, config_array, real_epicurve, meta_data, rel_tol):
-    rel_tol = rel_tol/100
+
+def draw_tolerance_windows(tolerances, real_epicurve):
+    '''
+    adds tolerance windows to ABC_figure
+
+    Params: tolerances(list): all windows of tolerances e.g [[30],[15]] meaning one evaluation at day 30 with 15% relative tolerance
+    '''
+    for i in range(len(tolerances[0])):
+        down = (real_epicurve[tolerances[0][i]-1]-0.01 * tolerances[1][i] * real_epicurve[tolerances[0][i]-1])      # -1 because days are counted from 0
+        up = ( real_epicurve[tolerances[0][i]-1] + 0.01 * tolerances[1][i] * real_epicurve[tolerances[0][i]-1])     # idem    
+        plt.vlines(tolerances[0][i]-1, down, up, color='green', alpha=0.5, lw=2)
+
+def draw_ABC_figure(simulation_array, config_array, real_epicurve, param_names, max_time, tolerances, N_simul):
+    '''
+    Plots raw data and simulation results. y: Number of cases x:Number of days since outbreak
+
+    Params: simulation_array, config_array: parameters, real_epicurve, param_names(list): contains param_names(str), max_time(int): total time of epidemic study,
+            tolerances(list): all windows of tolerances e.g [[30],[15]] meaning one evaluation at day 30 with 15% relative tolerance, N_simul(int): total number of simulations
+    '''
     fig = plt.figure(constrained_layout=True, figsize=(12, 6.75))
-    gs = fig.add_gridspec(2, len(meta_data['params']))
+    gs = fig.add_gridspec(2,len(param_names))
     fig_ax1 = fig.add_subplot(gs[0, :])
     for simulation_curve in simulation_array:
-        fig_ax1.plot(np.arange(meta_data['max_time']), simulation_curve[:meta_data['max_time']], alpha=0.25,  color='grey', linewidth=.25)
+        fig_ax1.plot(np.arange(max_time), simulation_curve[:max_time], alpha=0.25,  color='grey', linewidth=.25)
 
-    fig_ax1.text(0.55, 0.85, color='grey', s='+{:d}, -{:d} % tolerance'.format(int(rel_tol*100), abs(int(rel_tol*100))), transform=fig_ax1.transAxes)
-    fig_ax1.fill_between(np.arange(meta_data['max_time']), real_epicurve[:meta_data['max_time']]*(rel_tol+1),
-                         real_epicurve[:meta_data['max_time']]*(1-rel_tol), color='turquoise')
-    fig_ax1.set_title('{:d} retained trajectories \n out of {:d} '.format(np.shape(simulation_array)[0], meta_data['N_simulations']))
+    fig_ax1.text(0.55, 0.85, color='grey', s='+{:d}, -{:d} % tolerance'.format(int(tolerances[1][-1]), abs(int(tolerances[1][-1]))), transform=fig_ax1.transAxes)
+    fig_ax1.fill_between(np.arange(0, tolerances[0][-1]), real_epicurve[:tolerances[0][-1]]*(tolerances[1][-1]/100+1),
+                         real_epicurve[:tolerances[0][-1]]*(1-tolerances[1][-1]/100), color='turquoise')
+    draw_tolerance_windows(tolerances, real_epicurve)
+    fig_ax1.set_title('{:d} retained trajectories \n out of {:d} '.format(np.shape(simulation_array)[0], N_simul))
     fig_ax1.set_ylabel('Cases')
     fig_ax1.set_xlabel('Days since outbreak', labelpad=-5)
 
     colors = ['#1a10ae', '#db0073', '#ff743a', '#edde55', '#1a10ae']
-    for index, param in enumerate(meta_data['params']):
+    for index, param in enumerate(param_names):
         fig_ax_param = fig.add_subplot(gs[1, index])
         param_post_distr = np.array(config_array[:, index], dtype=float)
         sns.kdeplot(param_post_distr, shade=True, cut=0, ax=fig_ax_param, color=colors[index])
         sns.rugplot(param_post_distr, ax=fig_ax_param, color='grey')
         fig_ax_param.set_xlabel(param)
-        # fig_ax_param.set_yticks([])
 
-    #fig_ax5 = fig.add_subplot(gs[2, 0])
-    #sns.kdeplot(projection_array[:, 0], shade=True, color='red', ax=fig_ax5, cut=0)
-    #fig_ax5.set_xlabel(r'Undirected projection')
-    #fig_ax5.get_yaxis().set_ticks([])
-
-    #fig_ax6 = fig.add_subplot(gs[2, 1])
-    #Poisson_Poisson_projection = np.array([json.loads(prediction) for prediction in projection_array[:, 1]])
-    #for index, a_value in enumerate(Poisson_Poisson_projection[0, :, 0]):
-    #    sns.kdeplot(Poisson_Poisson_projection[:, index, 2], ax=fig_ax6, cut=0)
-    #fig_ax6.set_xlabel('Directed Poiss-Poiss \n projection')
-    #fig_ax6.get_yaxis().set_ticks([])
-
-    #fig_ax7 = fig.add_subplot(gs[2, 2])
-    #Poisson_NBinom_projection = np.array([json.loads(prediction) for prediction in projection_array[:, 2]])
-    #for index, a_value in enumerate(Poisson_NBinom_projection[0, :, 0]):
-    #    sns.kdeplot(Poisson_NBinom_projection[:, index, 2], label='a={}'.format(a_value), ax=fig_ax7, cut=0)
-    #fig_ax7.set_xlabel('Directed Poiss-NBinom \n projection')
-    #fig_ax7.get_yaxis().set_ticks([])
