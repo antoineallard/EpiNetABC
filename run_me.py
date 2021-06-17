@@ -7,7 +7,7 @@ config_dict = interface.config_dict
 simulation_example = Simulation(config_dict)
 simulation_example.run_simulations()
 simulation_example.run_undirected_contagion_network_projection()
-simulation_example.save_simulation_results(keep_rejected_simulations=False)  # Recommended
+simulation_example.save_simulation_results(keep_rejected_simulations=False)
 simulation_example.refine_tolerance() 
 simulation_example.generate_prior_posterior_parameter_distributions_figure()
 simulation_example.generate_ABC_figure()
