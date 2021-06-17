@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 import time
 
 # local imports
-from .analysis_functions import *
+from .other_functions import *
 from . import excess_degree_distribution as ob
 
 def load_ebola_dataframes():
@@ -132,12 +132,10 @@ class Simulation:
         for simulation in tqdm(range(self.n_simulation)):
 
             # Initialize each parameters
+            params = [self.variable_couples['param_A'][i],self.variable_couples['param_B'][i],self.variable_couples['param_C'][i],
+                        self.variable_couples['sigma'][i],self.variable_couples['gamma_shape'][i]]
+            self.EDD_obj.set_params(params)
             
-            self.EDD_obj.set_param_A(self.variable_couples['param_A'][i])           # R0 or kappa
-            self.EDD_obj.set_param_B(self.variable_couples['param_B'][i])           # dispersion k or tau
-            self.EDD_obj.set_param_C(self.variable_couples['param_C'][i])               
-            self.EDD_obj.set_sigma(self.variable_couples['sigma'][i])               
-            self.EDD_obj.set_gamma_shape(self.variable_couples['gamma_shape'][i])
             
             
 
@@ -258,9 +256,9 @@ class Simulation:
         final_size_estimations = []
         for row in tqdm(self.dataframe.itertuples()):
             params = []
-            for i in range(self.n_params-2):
+            for i in range(self.n_params):
                 params.append(row[i+1])
-            self.EDD_obj.set_params(params)
+            self.EDD_obj.set_params(params, simulation=False)
             final_size = self.EDD_obj.calculate_final_size() 
             final_size_estimations.append(final_size)
         return final_size_estimations
@@ -384,7 +382,7 @@ class Simulation:
         
         for simul, param in tqdm(enumerate(self.post_config_array)):
             #compute cmall comp distribution
-            self.EDD_obj.set_params(param)
+            self.EDD_obj.set_params(param, simulation=False)
             distribution_array[simul, :] = self.EDD_obj.small_comp_dist(s_max)
             label = None
             if simul == 1:
