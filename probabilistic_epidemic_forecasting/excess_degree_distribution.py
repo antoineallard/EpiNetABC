@@ -4,7 +4,7 @@ import scipy.special
 import mpmath as mpm
 import matplotlib.pyplot as plt
 
-from .Tools import FunctionBookshelf as fbs
+from . import other_functions as fct
 
 ParameterError = ValueError("Parameter out of range.")
 
@@ -22,14 +22,15 @@ class SpecialNBinom(object):
         self.sigma = None
         self.gamma_shape = None
         
-    def set_params(self, params):
+    def set_params(self, params, simulation=True):
         self.set_param_A(params[0])
         self.set_param_B(params[1])
-        if len(params) > 2:
-            self.set_sigma(params[2])
-            self.set_gamma_shape(params[3])
+        self.set_param_C(params[2])
         self.set_p0()
-
+        if simulation:
+            self.set_sigma(params[3])
+            self.set_gamma_shape(params[4])
+            
     def set_p0(self):
         if np.isclose(self.k, 1, atol=1e-8):
             self.p0 = 1 - np.log(1 + self.R0)
@@ -100,7 +101,7 @@ class SpecialNBinom(object):
         '''
         Computes final size projection with standard network models
         '''
-        u = fbs.relaxation_method(self.G1, 0.634)
+        u = fct.relaxation_method(self.G1, 0.634)
         R_infinity = 1 - self.G0(u)
         return R_infinity
 
@@ -115,39 +116,40 @@ class SpecialPowExpcut(object):
         self.label = [r'$\tilde{\kappa}$=', r'$\tilde{\tau}$=']
         self.params_values = [None,None,None,None]
         self.num_param = 4  # number of parameters
-        self.k = None
-        self.R0 = None
+        self.kappa = None
+        self.tau = None
         self.p0 = None
         self.sigma = None
         self.gamma_shape = None
         
-    def set_params(self, params):
+    def set_params(self, params, simulation=True):
         self.set_param_A(params[0])
         self.set_param_B(params[1])
-        if len(params) > 2:
-            self.set_sigma(params[2])
-            self.set_gamma_shape(params[3])
+        self.set_param_C(params[2])
+        if simulation:
+            self.set_sigma(params[3])
+            self.set_gamma_shape(params[4])
         self.set_p0()
 
     def set_p0(self):
-        if np.isclose(self.k, 1, atol=1e-8):
-            self.p0 = 1 - np.log(1 + self.R0)
+        if np.isclose(self.tau, 1, atol=1e-8):
+            self.p0 = 1 - np.log(1 + self.kappa)
         else:
-            self.p0 = 1 - (self.k * ((self.k / (self.k + self.R0)) ** (self.k - 1) - 1) / (1 - self.k))
+            self.p0 = 1 - (self.tau* ((self.tau/ (self.tau+ self.kappa)) ** (self.tau- 1) - 1) / (1 - self.tau))
         if self.p0 < 0:
             self.p0 = 0
     
-    def set_param_A(self, R0):
-        if R0 <= 0:
+    def set_param_A(self, kappa):
+        if kappa <= 0:
             raise(ParameterError)
-        self.params_values[0] = R0
-        self.R0 = R0
+        self.params_values[0] = kappa
+        self.kappa = kappa
     
-    def set_param_B(self, k):
-        if k <= 0:
+    def set_param_B(self, tau):
+        if tau <= 0:
             raise(ParameterError)
-        self.k = k
-        self.params_values[1] = k
+        self.tau = tau
+        self.params_values[1] = tau
 
     def set_sigma(self, sig):
         self.sigma = sig
@@ -160,46 +162,43 @@ class SpecialPowExpcut(object):
     def set_param_C(self, alph):
         pass
 
-    def __repr__(self):
-        return "SpecialNegativeBinomial(k={0:.5f}, R0={1:.5f},p0={2:.5f})".format(self.k, self.R0, self.p0)
     
     def G1(self, x):
-        return (1 + (self.R0 / self.k) * (1 - x)) ** (-self.k)
+        return (1/x) * (float(mpm.fp.polylog(self.tau, x*np.exp(-1 / self.kappa)))) * (1/float(mpm.fp.polylog(self.tau, np.exp(-1 / self.kappa))))
     
     def G0(self, x):
-        if np.isclose(self.k, 1, atol=1e-10):
-            G0 = self.p0 + (1 - self.p0) *(1 - np.log(1 + self.R0 * (1 - x)) / np.log(1 + self.R0))
-        else:
-            G0 = self.p0 + (1 - self.p0) * ((1 - (1 - self.R0 * x / (self.R0 + self.k))**(1 -self.k)) / (1 - ( self.k / (self.R0 + self.k)) ** (1 - self.k)))
-        return G0
+        return self.p0 + (1 - self.p0) * (float(mpm.fp.polylog(self.tau + 1, x * np.exp(-1 / self.kappa)))) * (1/float(mpm.fp.polylog(self.tau + 1, np.exp(-1 / self.kappa))))
+    
         
     def draw_random(self, size):
         '''
         Draws time of infection for next wave of size wave_size from self.distribution
         '''
-        prob_p = self.k / (self.R0 + self.k) 
-        drawn = sp.stats.nbinom.rvs(n=self.k, p=prob_p, size=size)
+        prob_p = self.tau/ (self.kappa + self.tau) 
+        drawn = sp.stats.nbinom.rvs(n=self.tau, p=prob_p, size=size)
         return drawn
 
     def small_comp_dist(self, s_max):
         '''
         Computes analytically the small components distribution
         '''
-        distribution = [self.p0] 
-        for s in range(2,s_max):
-            frac_1 = (1 - self.p0) / np.math.factorial(s - 1)
-            frac_2 = (1 - self.k) / ((self.k / (self.R0 + self.k)) ** (self.k - 1) - 1)
-            frac_3 = sp.special.gamma(s * self.k + s - 2)/sp.special.gamma(s * self.k)
-            frac_4 = (self.R0 / self.k) ** (s - 1)
-            frac_5 = (1 + self.R0 / self.k) ** (-s * self.k - s + 2)
-            distribution.append(frac_1 * frac_2 * frac_3 * frac_4 * frac_5)
-        return distribution
+        N = s_max
+        K = []
+        for n in range(N):  
+            z = np.exp(2j * np.pi * n/ N)
+            #on trouve A_n par relaxation car pas de forme analytique
+            _A_n = lambda x: np.multiply(z, self.G1(x))
+            A_n = fct.relaxation_method(_A_n, 0.5)
+            K_n = z * self.G0(A_n)
+            K.append(K_n)
+        eta_s = abs(np.fft.fft(K)/N)
+        return eta_s[1:] #Ne fonctionne pas encore
 
     def calculate_final_size(self):
         '''
         Computes final size projection with standard network models
         '''
-        u = fbs.relaxation_method(self.G1, 0.634)
+        u = fct.relaxation_method(self.G1, 0.634)
         R_infinity = 1 - self.G0(u)
         return R_infinity
 
