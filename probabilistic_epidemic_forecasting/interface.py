@@ -254,7 +254,7 @@ class App(tk.Tk):
                    'N_simulations': int(self.N_simulation_entry_var.get()),                # Must be > 10000
                    'excess_outward_degree_distributions': self.degree_dist_var.get(),  # Secondary infections
                    'tolerances' : [[int(i) for i in self.windows_entry_var.get().split(',')],
-                                    [int(i) for i in self.tolerances_entry_var.get().split(',')]],
+                                    [float(i) for i in self.tolerances_entry_var.get().split(',')]],
                    'notes': ''} 
 
     def param_init(self):
