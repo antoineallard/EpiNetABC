@@ -80,7 +80,8 @@ def draw_tolerance_windows(tolerances, real_epicurve):
     for i in range(len(tolerances[0])):
         down = (real_epicurve[tolerances[0][i]-1]-0.01 * tolerances[1][i] * real_epicurve[tolerances[0][i]-1])      # -1 because days are counted from 0
         up = ( real_epicurve[tolerances[0][i]-1] + 0.01 * tolerances[1][i] * real_epicurve[tolerances[0][i]-1])     # idem    
-        plt.vlines(tolerances[0][i]-1, down, up, color='green', alpha=0.5, lw=2)
+        plt.errorbar(tolerances[0][i]-1, real_epicurve[tolerances[0][i]-1], yerr=0.01 * tolerances[1][i] * real_epicurve[tolerances[0][i]-1], 
+                        ecolor='green', alpha=0.5, elinewidth=2, fmt='none', barsabove=True, capsize=3)
 
 def draw_ABC_figure(simulation_array, config_array, real_epicurve, param_names, max_time, tolerances, N_simul):
     '''
