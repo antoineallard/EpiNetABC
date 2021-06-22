@@ -3,8 +3,10 @@ import scipy as sp
 import scipy.special
 import mpmath as mpm
 import matplotlib.pyplot as plt
+import time
 
 from . import other_functions as fct
+from .Tools import FunctionBookshelf as fbs
 
 ParameterError = ValueError("Parameter out of range.")
 
@@ -132,12 +134,13 @@ class SpecialPowExpcut(object):
         self.set_p0()
 
     def set_p0(self):
-        if np.isclose(self.tau, 1, atol=1e-8):
-            self.p0 = 1 - np.log(1 + self.kappa)
-        else:
-            self.p0 = 1 - (self.tau* ((self.tau/ (self.tau+ self.kappa)) ** (self.tau- 1) - 1) / (1 - self.tau))
+        Li = np.frompyfunc(lambda degree, x: mpm.fp.polylog(degree, x), 2, 1)
+        self.p0 = 1 - (Li(self.tau - 1,np.exp(-1/self.kappa)) 
+                    - Li(self.tau, np.exp(-1/self.kappa))) * Li(self.tau+1, np.exp(-1/self.kappa)) / Li(self.tau, np.exp(-1/self.kappa))**2
         if self.p0 < 0:
             self.p0 = 0
+        if self.p0 > 1:
+            self.p0 = 1
     
     def set_param_A(self, kappa):
         if kappa <= 0:
