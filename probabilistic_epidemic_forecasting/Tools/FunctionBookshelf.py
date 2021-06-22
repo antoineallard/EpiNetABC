@@ -63,6 +63,8 @@ class SpecialNBinom:
         return val
 
 
+Li2 = np.frompyfunc(lambda z, t: mpm.fp.polylog(t, z), 2, 1)
+
 class SpecialPowExpcut:
     def p0(self, tau, kappa):
         p0 = 1 - (Li2(np.exp(-1/kappa), tau - 1) - Li2(np.exp(-1/kappa), tau)) * Li2(np.exp(-1/kappa), tau+1) / Li2(np.exp(-1/kappa), tau)**2
@@ -120,7 +122,6 @@ class PowExpcut:
         result = res[:non_zero_size] + list(alpha_res)
         return np.array(result) - 1
 
-Li2 = np.frompyfunc(lambda z, t: mpm.fp.polylog(t, z), 2, 1)
 
 def Li(x, n): # nth polylogarithm of x
     if type(x) == np.float64:
