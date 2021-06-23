@@ -4,6 +4,9 @@ import matplotlib.transforms as transforms
 import seaborn as sns
 import pandas as pd
 import matplotlib.dates as mdates
+import mpmath as mpm
+import scipy as sc
+import time
 
 
 def load_ebola_dataframes():
@@ -113,10 +116,49 @@ def draw_ABC_figure(simulation_array, config_array, real_epicurve, param_names, 
         fig_ax_param.set_xlabel(param)
 
 def relaxation_method(func, u_0=None):
-    err = 1
-    u = func(u_0)
-    while err > 1e-12:
-        u_i = func(u)
+    '''
+    relaxation algorithm to find roots of function
+
+    Params: func: python functions (most likely the same function with different parameters), u_0(array): contains all initial values
+    '''
+    u = u_0
+    u_i = func(u_0)
+    print('fct func_u0 = ', u_i)
+    while (not np.isclose(u, u_i, rtol=0, atol=1e-10)):
         u = u_i
-        err = np.abs(u - u_i)
+        u_i = func(u)
     return u
+
+def relaxation_for_arrays(func, u_0=None):
+    '''
+    Relaxation algorithm to find root of function
+
+    Params: func: python functions (most likely the same function with different z), u_0(array): contains all initial values
+
+    Returns: a root of func
+    '''
+    u = u_0
+    u_i = func(u_0)
+    while (not np.allclose(u.astype(complex), u_i.astype(complex), rtol=1e-08, atol=1e-10)):
+        u = u_i
+        u_i = func(u)
+    return u_i
+
+def Li(n, x): # nth polylogarithm of x
+    if type(x) == np.float64:
+        result = complex(str(mpm.polylog(n, x)).replace(' ', ''))
+    else:
+        if np.amax(np.abs(np.log(x))) > 5 or np.isclose(a=n, b=round(n), atol=0.0001):
+            result = [complex(str(mpm.polylog(n, x_i)).replace(' ', '')) for x_i in x]
+        else:
+            result = [polylog_ext(order=n, z=x_i) for x_i in x]
+    return np.array(result)
+
+def polylog_ext(order, z):
+    p = order
+    omega = np.complex(np.log(np.abs(z)), np.angle(z))
+    k_i = np.arange(100)
+    result_i = (sc.zeta(p - k_i) * omega** k_i) / mpm.factorial(k_i)
+    sum = np.sum(result_i)
+    Li_p_z = sum + sc.gamma(1-p) * (-omega)**(p-1)
+    return Li_p_z
