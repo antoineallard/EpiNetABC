@@ -1,3 +1,4 @@
+from re import T
 import numpy as np
 import scipy as sp
 import scipy.special
@@ -7,6 +8,7 @@ import time
 
 from . import other_functions as fct
 from .Tools import FunctionBookshelf as fbs
+from .Tools import NetworkToolKit as ntk
 
 ParameterError = ValueError("Parameter out of range.")
 
@@ -185,17 +187,20 @@ class SpecialPowExpcut(object):
         '''
         Computes analytically the small components distribution
         '''
+        #======================================================#
+        #      Pas encore été capable d'apapter la méthode     #
+        #======================================================#
+        '''
         N = s_max
-        K = []
-        for n in range(N):  
-            z = np.exp(2j * np.pi * n/ N)
-            #on trouve A_n par relaxation car pas de forme analytique
-            _A_n = lambda x: np.multiply(z, self.G1(x))
-            A_n = fct.relaxation_method(_A_n, 0.5)
-            K_n = z * self.G0(A_n)
-            K.append(K_n)
-        eta_s = abs(np.fft.fft(K)/N)
-        return eta_s[1:] #Ne fonctionne pas encore
+        z = np.exp(2j * np.pi * np.arange(N) / N)
+        _A_n = lambda x: np.multiply(z, self.G1(x))
+        A_n = fct.relaxation_for_arrays(func=_A_n, u_0=np.ones(N))
+        K_n = np.multiply(z, self.G0(A_n))
+        eta_s = abs(np.fft.fft(K_n)/N)
+        '''
+        eta_s = compute_undirected_distribution(s_max, 'SpecialPowExpcut', kappa=self.kappa, tau=self.tau)
+        return eta_s[1:] 
+
 
     def calculate_final_size(self):
         '''
@@ -204,6 +209,20 @@ class SpecialPowExpcut(object):
         u = fct.relaxation_method(self.G1, 0.634)
         R_infinity = 1 - self.G0(u)
         return R_infinity
+
+def compute_undirected_distribution(s_max, degree_distr, **epidedmic_parameters):
+    '''
+    Compute small composants size distributions with FFT method
+    Params: s_max: maximum comp size evaluated (int), degree_distr: Type of degree distribution(str)(Poisson, PowExpcut, NBinom or SpecialNBinom), 
+            epidedmic_parameters: Parameters associated to the type of degree distribution 
+    Returns: Array containing distribution of probabilities of sizes of small-sized comp
+    '''
+    network = ntk.Undirected(degree_distr)
+    z = np.exp(2j * np.pi * np.arange(s_max) / s_max)
+    get_H_1 = lambda _H_1: np.multiply(z, network.G_1(x=_H_1, **epidedmic_parameters))
+    H_1 = fbs.relaxation_method(func=get_H_1, u_0=np.ones(s_max))
+    H_0_z = np.multiply(z, network.G_0(x=H_1, **epidedmic_parameters))
+    return np.multiply(1/s_max, np.absolute(np.fft.fft(H_0_z)))
 
 '''
 For futur distributions
@@ -220,3 +239,4 @@ def compute_undirected_distribution(s_max, degree_distr, **epidedmic_parameters)
     H_0_z = np.multiply(z, network.G_0(x=H_1, **epidedmic_parameters))
     return np.multiply(1/s_max, np.absolute(np.fft.fft(H_0_z)))
 '''
+
