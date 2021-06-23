@@ -24,9 +24,9 @@ class App(tk.Tk):
         self.param_A_type_var = tk.StringVar()
         self.param_A_type_var.set('uniform')
         self.param_A_low_label_var = tk.StringVar()
-        self.param_A_low_label_var.set('Low')
+        self.param_A_low_label_var.set('low')
         self.param_A_high_label_var = tk.StringVar()
-        self.param_A_high_label_var.set('High')
+        self.param_A_high_label_var.set('high')
         self.param_A_low_entry_var = tk.StringVar()
         self.param_A_low_entry_var.set(1)
         self.param_A_high_entry_var = tk.StringVar()
@@ -35,9 +35,9 @@ class App(tk.Tk):
         self.param_B_type_var = tk.StringVar()
         self.param_B_type_var.set('uniform')
         self.param_B_low_label_var = tk.StringVar()
-        self.param_B_low_label_var.set('Low')
+        self.param_B_low_label_var.set('low')
         self.param_B_high_label_var = tk.StringVar()
-        self.param_B_high_label_var.set('High')
+        self.param_B_high_label_var.set('high')
         self.param_B_low_entry_var = tk.StringVar()
         self.param_B_high_entry_var = tk.StringVar()
         self.param_B_low_entry_var.set(0.1)
@@ -46,9 +46,9 @@ class App(tk.Tk):
         self.param_C_type_var = tk.StringVar()
         self.param_C_type_var.set('uniform')
         self.param_C_low_label_var = tk.StringVar()
-        self.param_C_low_label_var.set('Low')
+        self.param_C_low_label_var.set('low')
         self.param_C_high_label_var = tk.StringVar()
-        self.param_C_high_label_var.set('High')
+        self.param_C_high_label_var.set('high')
         self.param_C_low_entry_var = tk.StringVar()
         self.param_C_high_entry_var = tk.StringVar()
         self.param_C_low_entry_var.set(0.1)
@@ -57,9 +57,9 @@ class App(tk.Tk):
         self.sigma_type_var = tk.StringVar()
         self.sigma_type_var.set('uniform')
         self.sigma_low_label_var = tk.StringVar()
-        self.sigma_low_label_var.set('Low')
+        self.sigma_low_label_var.set('low')
         self.sigma_high_label_var = tk.StringVar()
-        self.sigma_high_label_var.set('High')
+        self.sigma_high_label_var.set('high')
         self.sigma_low_entry_var = tk.StringVar()
         self.sigma_high_entry_var = tk.StringVar()
         self.sigma_low_entry_var.set(10)
@@ -68,9 +68,9 @@ class App(tk.Tk):
         self.gamma_shape_type_var = tk.StringVar()
         self.gamma_shape_type_var.set('uniform')
         self.gamma_shape_low_label_var = tk.StringVar()
-        self.gamma_shape_low_label_var.set('Low')
+        self.gamma_shape_low_label_var.set('low')
         self.gamma_shape_high_label_var = tk.StringVar()
-        self.gamma_shape_high_label_var.set('High')
+        self.gamma_shape_high_label_var.set('high')
         self.gamma_shape_low_entry_var = tk.StringVar()
         self.gamma_shape_high_entry_var = tk.StringVar()
         self.gamma_shape_low_entry_var.set(0.2)
@@ -228,8 +228,8 @@ class App(tk.Tk):
     def submit(self):
         self.destroy()
         self.config_dict = {'param_A': {'distribution': self.param_A_type_var.get(),  
-                                self.param_A_type_var.get(): {'low': float(self.param_A_low_entry_var.get()),
-                                      'high': float(self.param_A_high_entry_var.get())}},
+                                self.param_A_type_var.get(): {self.param_A_low_label_var.get(): float(self.param_A_low_entry_var.get()),
+                                      self.param_A_high_label_var.get(): float(self.param_A_high_entry_var.get())}},
                           
 
                    'param_B': {'distribution': self.param_B_type_var.get(),  
@@ -293,8 +293,8 @@ class App(tk.Tk):
     def fix_A_subparams(self, event):
         distr = event.widget.get()
         if distr == 'uniform':
-            self.param_A_low_label_var.set('Low')
-            self.param_A_high_label_var.set('High')
+            self.param_A_low_label_var.set('low')
+            self.param_A_high_label_var.set('high')
         if distr == 'gamma':
             self.param_A_low_label_var.set('a')
             self.param_A_high_label_var.set('b')
@@ -305,8 +305,8 @@ class App(tk.Tk):
     def fix_B_subparams(self, event):
         distr = event.widget.get()
         if distr == 'uniform':
-            self.param_B_low_label_var.set('Low')
-            self.param_B_high_label_var.set('High')
+            self.param_B_low_label_var.set('low')
+            self.param_B_high_label_var.set('high')
         if distr == 'gamma':
             self.param_B_low_label_var.set('a')
             self.param_B_high_label_var.set('b')
@@ -317,8 +317,8 @@ class App(tk.Tk):
     def fix_C_subparams(self, event):
         distr = event.widget.get()
         if distr == 'uniform':
-            self.param_C_low_label_var.set('Low')
-            self.param_C_high_label_var.set('High')
+            self.param_C_low_label_var.set('low')
+            self.param_C_high_label_var.set('high')
         if distr == 'gamma':
             self.param_C_low_label_var.set('a')
             self.param_C_high_label_var.set('b')
@@ -329,8 +329,8 @@ class App(tk.Tk):
     def fix_sigma_subparams(self, event):
         distr = event.widget.get()
         if distr == 'uniform':
-            self.sigma_low_label_var.set('Low')
-            self.sigma_high_label_var.set('High')
+            self.sigma_low_label_var.set('low')
+            self.sigma_high_label_var.set('high')
         if distr == 'gamma':
             self.sigma_low_label_var.set('a')
             self.sigma_high_label_var.set('b')
@@ -341,8 +341,8 @@ class App(tk.Tk):
     def fix_gamma_subparams(self, event):
         distr = event.widget.get()
         if distr == 'uniform':
-            self.gamma_shape_low_label_var.set('Low')
-            self.gamma_shape_high_label_var.set('High')
+            self.gamma_shape_low_label_var.set('low')
+            self.gamma_shape_high_label_var.set('high')
         if distr == 'gamma':
             self.gamma_shape_low_label_var.set('a')
             self.gamma_shape_high_label_var.set('b')
