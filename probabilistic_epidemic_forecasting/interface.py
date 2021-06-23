@@ -220,7 +220,7 @@ class App(tk.Tk):
         self.tolerances_entry = ttk.Entry(self, textvariable=self.tolerances_entry_var)
         self.tolerances_entry.grid(column=1, row=21, **padding)
 
-        # Button
+        # Submit Button
         submit_button = ttk.Button(self, text='Submit', command=self.submit)
         submit_button.grid(column=1, row=40, **padding)
 
@@ -233,26 +233,26 @@ class App(tk.Tk):
                           
 
                    'param_B': {'distribution': self.param_B_type_var.get(),  
-                                self.param_B_type_var.get(): {'low': float(self.param_B_low_entry_var.get()),
-                                     'high': float(self.param_B_high_entry_var.get())}},
+                                self.param_B_type_var.get(): {self.param_B_low_label_var.get(): float(self.param_B_low_entry_var.get()),
+                                     self.param_B_high_label_var.get(): float(self.param_B_high_entry_var.get())}},
 
                    'param_C': {'distribution': self.param_C_type_var.get(),  
-                                self.param_C_type_var.get(): {'low': float(self.param_C_low_entry_var.get()),
-                                     'high': float(self.param_C_high_entry_var.get())}},
+                                self.param_C_type_var.get(): {self.param_C_low_label_var.get(): float(self.param_C_low_entry_var.get()),
+                                     self.param_C_high_label_var.get(): float(self.param_C_high_entry_var.get())}},
 
                    'sigma': {'distribution': self.sigma_type_var.get(),  
-                                self.sigma_type_var.get(): {'low': float(self.sigma_low_entry_var.get()),
-                                     'high': float(self.sigma_high_entry_var.get())}},
+                                self.sigma_type_var.get(): {self.sigma_low_label_var.get(): float(self.sigma_low_entry_var.get()),
+                                     self.sigma_high_label_var.get(): float(self.sigma_high_entry_var.get())}},
 
                    'gamma_shape': {'distribution': self.gamma_shape_type_var.get(),  
-                                self.gamma_shape_type_var.get(): {'low': float(self.gamma_shape_low_entry_var.get()),
-                                     'high': float(self.gamma_shape_high_entry_var.get())}},
+                                self.gamma_shape_type_var.get(): {self.gamma_shape_low_label_var.get(): float(self.gamma_shape_low_entry_var.get()),
+                                     self.gamma_shape_high_label_var.get(): float(self.gamma_shape_high_entry_var.get())}},
 
-                   'seed': int(self.seed_entry_var.get()),                             # Number of initial infected persons
-                   'max_cases': int(self.max_cases_entry_var.get()),                      # Maximum cases before the simulation is stopped
-                   'max_time': int(self.max_time_entry_var.get()),                        # Maximum simulation days
-                   'N_simulations': int(self.N_simulation_entry_var.get()),                # Must be > 10000
-                   'excess_outward_degree_distributions': self.degree_dist_var.get(),  # Secondary infections
+                   'seed': int(self.seed_entry_var.get()),                            
+                   'max_cases': int(self.max_cases_entry_var.get()), 
+                   'max_time': int(self.max_time_entry_var.get()),                   
+                   'N_simulations': int(self.N_simulation_entry_var.get()),                
+                   'excess_outward_degree_distributions': self.degree_dist_var.get(),  
                    'tolerances' : [[int(i) for i in self.windows_entry_var.get().split(',')],
                                     [float(i) for i in self.tolerances_entry_var.get().split(',')]],
                    'notes': ''} 
