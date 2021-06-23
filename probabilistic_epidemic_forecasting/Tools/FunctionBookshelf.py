@@ -74,7 +74,7 @@ class SpecialPowExpcut:
             p0 = 1
         return p0
 
-    def func(self, x, tau, kappa, alpha, **kwargs):
+    def func(self, x, tau, kappa, **kwargs):
         # tau = tau + 1
         _p0 = self.p0(tau, kappa)
         return _p0 + (1-_p0) * Li2(x*np.exp(-1/kappa), tau+1) / Li2(np.exp(-1/kappa), tau+1)
@@ -148,13 +148,14 @@ def relaxation_method(func, u_0=None):
     if type(u_0) == float:
         err = 1
         u = func(u_0)
-        while err > 1e-14:
-            u_i = func(u)
+        while err > 1e-1:
             u = u_i
             err = np.abs(u - u_i)
+            u_i = func(u)
     else:
-        u_i = .141592 * np.ones(u_0.shape)
-        u = func(u_0)
+        u = u_0
+        u_i = func(u_0)
+        print('fbs func_u0 = ', u_i[1])
         while (not np.allclose(u.astype(complex), u_i.astype(complex), rtol=1e-08, atol=1e-10)):
             u = u_i
             u_i = func(u)
