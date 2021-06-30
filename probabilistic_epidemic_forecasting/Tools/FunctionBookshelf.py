@@ -155,7 +155,6 @@ def relaxation_method(func, u_0=None):
     else:
         u = u_0
         u_i = func(u_0)
-        print('fbs func_u0 = ', u_i[1])
         while (not np.allclose(u.astype(complex), u_i.astype(complex), rtol=1e-08, atol=1e-10)):
             u = u_i
             u_i = func(u)
