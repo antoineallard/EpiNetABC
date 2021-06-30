@@ -91,7 +91,7 @@ class App(tk.Tk):
 
         # Combobox for degree distribution
         ttk.Label(self, text='Excess Degree Distribution (EDD):', font=('TkDefaultFont', 10, 'bold')).grid(column=0, row=0, **padding)
-        self.degree_distribution = ttk.Combobox(self, value =('SpecialNBinom','SpecialPowExpcut'), textvariable=self.degree_dist_var)
+        self.degree_distribution = ttk.Combobox(self, value =('SpecialNBinom','SpecialPowExpcut', 'Poisson'), textvariable=self.degree_dist_var)
         self.degree_distribution.grid(column=1, row=0, **padding)
         self.degree_distribution.current(0)
         self.degree_distribution.bind("<<ComboboxSelected>>", self.fix_params)
@@ -198,27 +198,27 @@ class App(tk.Tk):
 
         # Entry for number of simulatons
         self.N_simulation_label = ttk.Label(self, text='Number of simul.',font=('TkDefaultFont', 9, 'bold'))
-        self.N_simulation_label.grid(column=0, row=19, **padding)
+        self.N_simulation_label.grid(column=0, row=20, **padding)
         self.N_simulation_entry_var = tk.StringVar()
-        self.N_simulation_entry_var.set(100000)
+        self.N_simulation_entry_var.set(1000)
         self.N_simulation_entry = ttk.Entry(self, textvariable=self.N_simulation_entry_var)
-        self.N_simulation_entry.grid(column=1, row=19, **padding)
+        self.N_simulation_entry.grid(column=1, row=20, **padding)
 
         # Entry for days of tolerance check
         self.windows_label = ttk.Label(self, text='Days of tolerance check',font=('TkDefaultFont', 9, 'bold'))
-        self.windows_label.grid(column=0, row=20, **padding)
+        self.windows_label.grid(column=0, row=21, **padding)
         self.windows_entry_var = tk.StringVar()
         self.windows_entry_var.set('45,90')
         self.windows_entry = ttk.Entry(self, textvariable=self.windows_entry_var)
-        self.windows_entry.grid(column=1, row=20, **padding)
+        self.windows_entry.grid(column=1, row=21, **padding)
 
         # Entry for tolerances
         self.tolerances_label = ttk.Label(self, text='Tolerances',font=('TkDefaultFont', 9, 'bold'))
-        self.tolerances_label.grid(column=0, row=21, **padding)
+        self.tolerances_label.grid(column=0, row=22, **padding)
         self.tolerances_entry_var = tk.StringVar()
         self.tolerances_entry_var.set('30,30')
         self.tolerances_entry = ttk.Entry(self, textvariable=self.tolerances_entry_var)
-        self.tolerances_entry.grid(column=1, row=21, **padding)
+        self.tolerances_entry.grid(column=1, row=22, **padding)
 
         # Submit Button
         submit_button = ttk.Button(self, text='Submit', command=self.submit)
@@ -257,38 +257,54 @@ class App(tk.Tk):
                                     [float(i) for i in self.tolerances_entry_var.get().split(',')]],
                    'notes': ''} 
 
+    
+    def remove_C(self):
+        self.param_C_label.grid_remove()
+        self.param_C_type.grid_remove()
+        self.param_C_low_entry.grid_remove()
+        self.param_C_high_entry.grid_remove()
+        self.param_C_low_label.grid_remove()
+        self.param_C_high_label.grid_remove()
+
+    def remove_B(self):
+        self.param_B_label.grid_remove()
+        self.param_B_type.grid_remove()
+        self.param_B_low_entry.grid_remove()
+        self.param_B_high_entry.grid_remove()
+        self.param_B_low_label.grid_remove()
+        self.param_B_high_label.grid_remove()
+
+    def show_B(self):
+        self.param_B_label.grid()
+        self.param_B_type.grid()
+        self.param_B_low_entry.grid()
+        self.param_B_high_entry.grid()
+        self.param_B_low_label.grid()
+        self.param_B_high_label.grid()
+
     def param_init(self):
         self.param_A.set('R_0 prior distribution')
         self.param_B.set('k prior distribution') 
         self.sigma.set('sigma prior distribution')
         self.gamma_shape.set('gamma_shape prior distribution')
-        self.param_C_label.grid_forget()
-        self.param_C_type.grid_forget()
-        self.param_C_low_entry.grid_forget()
-        self.param_C_high_entry.grid_forget()
-        self.param_C_low_label.grid_forget()
-        self.param_C_high_label.grid_forget()
+        self.remove_C()
 
     def fix_params(self, event):
         distr = event.widget.get()
         if distr == 'SpecialNBinom':
             self.param_A.set('R_0 prior distribution')
             self.param_B.set('k prior distribution')
-            self.param_C_label.grid_forget()
-            self.param_C_type.grid_forget()
-            self.param_C_low_entry.grid_forget()
-            self.param_C_high_entry.grid_forget()
-            self.param_C_low_label.grid_forget()
-            self.param_C_high_label.grid_forget()
+            self.show_B()
+            self.remove_C()
         if distr == 'SpecialPowExpcut':
             self.param_A.set('Kappa prior distribution')
             self.param_B.set('tau prior distribution')
-            self.param_C_label.grid_forget()
-            self.param_C_type.grid_forget()
-            self.param_C_low_entry.grid_forget()
-            self.param_C_high_entry.grid_forget()
-            self.param_C_low_label.grid_forget()
-            self.param_C_high_label.grid_forget()
+            self.show_B()
+            self.remove_C()
+        if distr == 'Poisson':
+            self.param_A.set('z')
+            self.remove_B()
+            self.remove_C()
     
     def fix_A_subparams(self, event):
         distr = event.widget.get()
@@ -300,7 +316,7 @@ class App(tk.Tk):
             self.param_A_high_label_var.set('b')
         if distr == 'normal':
             self.param_A_low_label_var.set('mean')
-            self.param_A_high_label_var.set('std. deviation')
+            self.param_A_high_label_var.set('std')
     
     def fix_B_subparams(self, event):
         distr = event.widget.get()
@@ -312,7 +328,7 @@ class App(tk.Tk):
             self.param_B_high_label_var.set('b')
         if distr == 'normal':
             self.param_B_low_label_var.set('mean')
-            self.param_B_high_label_var.set('std. deviation')
+            self.param_B_high_label_var.set('std')
     
     def fix_C_subparams(self, event):
         distr = event.widget.get()
@@ -324,7 +340,7 @@ class App(tk.Tk):
             self.param_C_high_label_var.set('b')
         if distr == 'normal':
             self.param_C_low_label_var.set('mean')
-            self.param_C_high_label_var.set('std. deviation')
+            self.param_C_high_label_var.set('std')
     
     def fix_sigma_subparams(self, event):
         distr = event.widget.get()
@@ -336,7 +352,7 @@ class App(tk.Tk):
             self.sigma_high_label_var.set('b')
         if distr == 'normal':
             self.sigma_low_label_var.set('mean')
-            self.sigma_high_label_var.set('std. deviation')
+            self.sigma_high_label_var.set('std')
     
     def fix_gamma_subparams(self, event):
         distr = event.widget.get()
@@ -348,7 +364,7 @@ class App(tk.Tk):
             self.gamma_shape_high_label_var.set('b')
         if distr == 'normal':
             self.gamma_shape_low_label_var.set('mean')
-            self.gamma_shape_high_label_var.set('std. deviation')
+            self.gamma_shape_high_label_var.set('std')
 
 
 
