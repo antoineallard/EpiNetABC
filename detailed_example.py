@@ -34,8 +34,8 @@ if __name__ == "__main__":
                    'seed': 1,                                               # Number of initial infected persons
                    'max_cases': 1e4,                                        # Maximum cases before the simulation is stopped
                    'max_time': 100,                                         # Maximum simulation days (day 0 included)
-                   'N_simulations': 5000,                                   # Total number of iteration in ABC 
-                   'excess_outward_degree_distributions': 'SpecialPowExpcut',  # Secondary infections
+                   'N_simulations': 500,                                   # Total number of iteration in ABC 
+                   'excess_outward_degree_distributions': 'Poisson',  # Secondary infections
                    'tolerances': [[100],[50]],                  # Refined windows of tolerance [[day,day,day...],[tol,tol,tol...]]
                    'notes': ''}
 
@@ -46,5 +46,5 @@ if __name__ == "__main__":
     simulation_example.refine_tolerance() 
     simulation_example.generate_prior_posterior_parameter_distributions_figure()
     simulation_example.generate_ABC_figure()
-    simulation_example.compute_and_draw_small_size_components_distributions(color='orange', s_max=64)
+    simulation_example.compute_and_draw_small_size_components_distributions(color='orange', s_max=45)
     
