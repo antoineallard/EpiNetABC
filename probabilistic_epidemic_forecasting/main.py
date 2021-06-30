@@ -12,7 +12,7 @@ import time
 
 # local imports
 from .other_functions import *
-from . import excess_degree_distribution as ob
+from . import excess_degree_distribution as EDD
 
 def load_ebola_dataframes():
     sheets = ["lab-confirmed_database.txt", "suspected_database.txt", "combined_database.txt"]
@@ -59,12 +59,17 @@ class Simulation:
         self.tolerances = config_dict['tolerances']                                     # Refined windows of tolerance
         self.configuration = config_dict                                                # Rest of dictionnary for param distributions
         self.real_epicurve = get_epicurve(load_ebola_dataframes()[2])[0]
+
         
         #EDD_obj : Excess Degree Distribution object
         if self.degree_dist == 'SpecialNBinom':
-            self.EDD_obj = ob.SpecialNBinom()
+            self.EDD_obj = EDD.SpecialNBinom()
         if self.degree_dist == 'SpecialPowExpcut':
-            self.EDD_obj = ob.SpecialPowExpcut()
+            self.EDD_obj = EDD.SpecialPowExpcut()
+        if self.degree_dist == 'Poisson':
+            self.EDD_obj = EDD.Poisson()
+        if self.degree_dist == 'Exponential':
+            self.EDD_obj = EDD.Exponential()
 
         self.param_names = self.EDD_obj.params
         self.n_params = self.EDD_obj.num_param
@@ -89,6 +94,7 @@ class Simulation:
         '''
         Assigns prior distribution to param_A(R_0/kappa), param_B(k/tau), sigma, alpha and gamma
         '''
+        #param_A
         if self.configuration['param_A']['distribution'] == 'gamma':
             self.variable_couples['param_A'] = gamma.rvs(a=self.configuration['param_A']['gamma']['a'],
                                                     scale=self.configuration['param_A']['gamma']['b'], size=N)
@@ -100,26 +106,55 @@ class Simulation:
                                                            high=self.configuration['param_A']['uniform']['high'], size=N)
         else:
             raise InvalidDistribution('param_A')
+
+        #param_B
         if self.configuration['param_B']['distribution'] == 'uniform':
             self.variable_couples['param_B'] = np.random.uniform(low=self.configuration['param_B']['uniform']['low'],
                                                            high=self.configuration['param_B']['uniform']['high'], size=N)
         elif self.configuration['param_B']['distribution'] == 'normal':
             self.variable_couples['param_B'] = np.abs(norm.rvs(loc=self.configuration['param_B']['normal']['mean'],
                                                     scale=self.configuration['param_B']['normal']['std'], size=N))
+        elif self.configuration['param_B']['distribution'] == 'gamma':
+            self.variable_couples['param_B'] = gamma.rvs(a=self.configuration['param_B']['gamma']['a'],
+                                                    scale=self.configuration['param_B']['gamma']['b'], size=N)
+
         elif self.configuration['param_B']['distribution'] == 'loguniform':
             self.variable_couples['param_B'] = loguniform.rvs(self.configuration['param_B']['uniform']['low'],
                                                               self.configuration['param_B']['uniform']['high'], size=N)
         else:
-            raise InvalidDistribution('k')
+            raise InvalidDistribution('param_B')
+        
+        #sigma
         if self.configuration['sigma']['distribution'] == 'uniform':
             self.variable_couples['sigma'] = np.random.uniform(low=self.configuration['sigma']['uniform']['low'],
                                                                high=self.configuration['sigma']['uniform']['high'], size=N)
+        elif self.configuration['sigma']['distribution'] == 'gamma':
+            self.variable_couples['sigma'] = gamma.rvs(a=self.configuration['sigma']['gamma']['a'],
+                                                    scale=self.configuration['sigma']['gamma']['b'], size=N)
+        elif self.configuration['sigma']['distribution'] == 'normal':
+            self.variable_couples['sigma'] = np.abs(norm.rvs(loc=self.configuration['sigma']['normal']['mean'],
+                                                    scale=self.configuration['sigma']['normal']['std'], size=N))
+        #Param_C                                                    
         if self.configuration['param_C']['distribution'] == 'uniform':
             self.variable_couples['param_C'] = np.random.uniform(low=self.configuration['param_C']['uniform']['low'],
                                                                high=self.configuration['param_C']['uniform']['high'], size=N)
+        elif self.configuration['param_C']['distribution'] == 'gamma':
+            self.variable_couples['param_C'] = gamma.rvs(a=self.configuration['param_C']['gamma']['a'],
+                                                    scale=self.configuration['param_C']['gamma']['b'], size=N)
+        elif self.configuration['param_C']['distribution'] == 'normal':
+            self.variable_couples['param_C'] = np.abs(norm.rvs(loc=self.configuration['param_C']['normal']['mean'],
+                                                    scale=self.configuration['param_C']['normal']['std'], size=N))
+
+        #gamma_shape
         if self.configuration['gamma_shape']['distribution'] == 'uniform':
             self.variable_couples['gamma_shape'] = np.random.uniform(low=self.configuration['gamma_shape']['uniform']['low'],
                                                                high=self.configuration['gamma_shape']['uniform']['high'], size=N)
+        elif self.configuration['gamma_shape']['distribution'] == 'gamma':
+            self.variable_couples['gamma_shape'] = gamma.rvs(a=self.configuration['gamma_shape']['gamma']['a'],
+                                                    scale=self.configuration['gamma_shape']['gamma']['b'], size=N)
+        elif self.configuration['gamma_shape']['distribution'] == 'normal':
+            self.variable_couples['gamma_shape'] = np.abs(norm.rvs(loc=self.configuration['gamma_shape']['normal']['mean'],
+                                                    scale=self.configuration['gamma_shape']['normal']['std'], size=N))
 
     def run_simulations(self):
         '''
@@ -129,8 +164,8 @@ class Simulation:
         print('Running ABC simulations...')
         self.temporary_data_array = np.zeros((10000, self.max_time+self.n_params), dtype=np.float32)  # create temporary array for result storing
         i = 0
-        for simulation in tqdm(range(self.n_simulation)):
-
+        for simulation in tqdm(range(self.n_simulation), colour='red'):
+            
             # Initialize each parameters
             params = [self.variable_couples['param_A'][i],self.variable_couples['param_B'][i],self.variable_couples['param_C'][i],
                         self.variable_couples['sigma'][i],self.variable_couples['gamma_shape'][i]]
@@ -181,10 +216,9 @@ class Simulation:
 
                 i = -1
             i += 1
-    
+        
         self.compute_and_save_within_range_simulations()
         self.save_and_reset_temporary_array()
-
         header = self.param_names + ['T' + str(i) for i in range(1, self.max_time + 1)]
         self.dataframe = pd.DataFrame(data=np.loadtxt('{}/simulation_results.txt'.format(self.path)),columns=header)
 
@@ -232,7 +266,7 @@ class Simulation:
 
         saving_path = self.path+'/simulation_results.txt'
         self.dataframe.to_csv(saving_path)
-        print('Simulation results saved: {} '.format(saving_path))
+        tqdm.write('Simulation results saved: {} '.format(saving_path))
 
     # ============================================ #
     # Projection calculation with standard methods #
@@ -254,7 +288,7 @@ class Simulation:
         Returns: The dataframe with added column 
         '''
         final_size_estimations = []
-        for row in tqdm(self.dataframe.itertuples()):
+        for row in self.dataframe.itertuples():
             params = []
             for i in range(self.n_params):
                 params.append(row[i+1])
@@ -273,7 +307,7 @@ class Simulation:
         '''
         Redefines windows of tolerance for the simulation and writes a new .txt containing only refined succesful simulations
         '''
-        print('Rejecting invalid simulation according to refined tolerances...')
+        tqdm.write('Rejecting invalid simulation according to refined tolerances...')
         self.refined_results_path, self.refined_dataframe = self.multiple_asymmetric_selector(path=self.path)
         self.refined_dataframe.to_csv(self.refined_results_path)
 
@@ -351,11 +385,11 @@ class Simulation:
         plt.savefig(self.path + '/' + fig_name, dpi=600, bbox_inches='tight')
 
     # ============================================ #
-    #        Small composants distribution         #
+    #        Small components distribution         #
     # ============================================ #
 
     def compute_and_draw_small_size_components_distributions(self, color, s_max, a=0.05, fig_name='small_comp_distr', x_max=None):
-        print('Computing small components distribution...')
+        tqdm.write('Computing small components distribution...')
         self.reset_and_load_results_arrays()
         perc = self.compile_and_draw_small_component_distr(s_max=s_max, color=color, x_max=x_max)
         saving_path = self.path + '/undirected_' + fig_name
@@ -363,7 +397,7 @@ class Simulation:
 
         np.savetxt(saving_path + '.txt', np.hstack((np.arange(start=1, stop=perc.shape[1]+1).reshape(perc.shape[1], 1), perc.T)),
                    header='ComponentSize     2.5     25     50     75     97.5    mean', delimiter='    ')
-        plt.savefig(saving_path + '.png', dpi=600, bbox_inches='tight')
+        plt.savefig(saving_path + '.png', dpi=600)
 
     def compile_and_draw_small_component_distr(self, s_max, color, x_max=None, undirected=True):
         '''
@@ -375,13 +409,14 @@ class Simulation:
 
         Returns: Array containing distribution of probabilities of sizes of small-sized comp
         '''
-        fig, ax = plt.subplots(figsize=(12, 6.75))
+        fig, ax = plt.subplots()
         distribution_array = np.zeros((self.post_config_array.shape[0], s_max-1))
         x_data = np.arange(1, s_max)
+        pbar2 = tqdm(total=len(self.post_config_array),colour='red')
+        for simul, param in enumerate(self.post_config_array):
+            pbar2.update()
 
-        
-        for simul, param in tqdm(enumerate(self.post_config_array)):
-            #compute cmall comp distribution
+            #compute small comp distribution
             self.EDD_obj.set_params(param, simulation=False)
             distribution_array[simul, :] = self.EDD_obj.small_comp_dist(s_max)
             label = None
@@ -411,6 +446,7 @@ class Simulation:
             x_limit = x_max
         percentile_and_mean_to_save = np.zeros((6, s_max-1))
 
+        
         for index, perc in enumerate([ 25, 50, 75, 97.5, 2.5]):
             percentile_curve = np.percentile(distribution_array, q=perc, axis=0)
             percentile_and_mean_to_save[index, :] = percentile_curve
@@ -421,8 +457,9 @@ class Simulation:
         plt.ylabel('Probability')
         plt.xlabel('Component size')
         plt.legend()
-        plt.ylim([min(percentile_curve[1:]), 1])
+        plt.ylim([max(min(percentile_curve),1e-8), 1])
         plt.xlim([0, x_limit])
+        #plt.show()
         return percentile_and_mean_to_save
 
 
