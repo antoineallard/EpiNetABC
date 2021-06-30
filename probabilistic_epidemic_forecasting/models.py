@@ -58,8 +58,10 @@ class Exponential(object):
     def __init__(self, kappa, p0=0):
         # Test parameters
         if kappa <= 0:
+            print('kappa=',kappa)
             raise(ParameterError)
         if p0 < 0 or p0 > 1:
+            print('po=',p0)
             raise(ParameterError)
         # init
         self.num_param = 1  # number of parameters

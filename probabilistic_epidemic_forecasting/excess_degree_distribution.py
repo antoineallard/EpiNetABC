@@ -258,7 +258,7 @@ class SpecialPowExpcut(object):
 #=================================================================================//==============================================================================================#
 
 class Poisson(object):
-    """Special Negative-binomial model."""
+    """Poisson distribution model."""
     def __init__(self):
         # init
         self.params = [r'$z$', r'$\sigma$', r'$\gamma_{shape}$']
@@ -316,39 +316,14 @@ class Poisson(object):
         drawn = sp.stats.poisson.rvs(mu=self.z, size=size)
         return drawn
 
-    def small_comp_dist(self, s_max, resolution=4096):
+    def small_comp_dist(self, s_max):
         '''
         Computes analytically the small components distribution
         '''
-        print(self.p0)
-        distribution = [0]
+        eta_s = [0]
         for s in range(1,s_max):
             eta = (self.z*s)**(s-1)*np.exp(-self.z*s)/fct.fast_factorial(s)
-            distribution.append(eta)
-        
-        
-        n = np.array([i for i in range(resolution)])
-
-        argument = -self.z*np.exp(2j*np.pi*n/resolution)/np.exp(self.z)
-
-        A_n = -.5*spec.lambertw(argument)
-
-        K_n = np.exp(2*1j*np.pi*n/resolution)*np.exp(self.z*A_n)*np.exp(-self.z)
-
-        eta_2 = abs(np.fft.fft(K_n)/resolution)
-
-        z = np.exp(2j * np.pi * np.arange(resolution) / resolution)
-        get_H_1 = lambda _H_1: np.multiply(z, self.G1(x=_H_1))
-        H_1 = fct.relaxation_for_arrays(func=get_H_1, u_0=np.ones(resolution))
-        H_0_z = np.multiply(z, self.G0(x=H_1))
-        eta_s =  np.multiply(1/resolution, np.absolute(np.fft.fft(H_0_z)))
-        eta_3 = pgf.get_component_size_dist( mo.Poisson(self.z, self.p0), 4096) #J-G. version
-        #plt.semilogy(distribution, label='analy')
-        plt.semilogy(eta_2, label='semi-num')
-        plt.semilogy(eta_s, label='num')
-        plt.semilogy(eta_3 , label='JG')
-        plt.legend()
-        plt.show()
+            eta_s.append(eta)
         return eta_s[1:s_max]
 
     def calculate_final_size(self):
@@ -362,7 +337,7 @@ class Poisson(object):
 #===================================================================================//=============================================================================#
 
 class Exponential(object):
-    """Special Negative-binomial model."""
+    """Geometric distribution model with p=exp(-1/kappa)."""
     def __init__(self):
         # init
         self.params = [r'$\kappa$', r'$\sigma$', r'$\gamma_{shape}$']
@@ -385,6 +360,8 @@ class Exponential(object):
             
     def set_p0(self):
         self.p0 = np.log(np.exp(1/self.kappa)-1)-(1/self.kappa)+1
+        if self.p0 < 0:
+            self.p0 = 0
     
     def set_param_A(self, kappa):
         if kappa <= 0:
@@ -417,8 +394,8 @@ class Exponential(object):
         '''
         Draws time of infection for next wave of size wave_size from self.distribution
         '''
-        loc = 0.056/(self.kappa+0.1) - 0.511
-        drawn = sp.stats.expon.rvs(scale=self.kappa, loc=loc, size=size)
+        p = 1-np.exp(-1/self.kappa)
+        drawn = sp.stats.geom.rvs(p=p, loc=-1, size=size)
         return drawn
 
     def small_comp_dist(self, s_max, resolution=4096):
@@ -426,13 +403,13 @@ class Exponential(object):
         Computes analytically the small components distribution
 
         '''
-        
-        z = np.exp(2j * np.pi * np.arange(s_max) / s_max)
-        get_H_1 = lambda _H_1: np.multiply(z, self.G1(x=_H_1))
-        H_1 = fct.relaxation_for_arrays(func=get_H_1, u_0=np.ones(s_max))
-        H_0_z = np.multiply(z, self.G0(x=H_1))
-        eta_s =  np.multiply(1/s_max, np.absolute(np.fft.fft(H_0_z)))
-        return eta_s[1:s_max]
+        #z = np.exp(2j * np.pi * np.arange(resolution) / resolution)
+        #get_H_1 = lambda _H_1: np.multiply(z, self.G1(x=_H_1))
+        #H_1 = fct.relaxation_for_arrays(func=get_H_1, u_0=np.ones(resolution))
+        #H_0_z = np.multiply(z, self.G0(x=H_1))
+        #eta_s =  np.multiply(1/resolution, np.absolute(np.fft.fft(H_0_z))) #Bastian Version
+        eta_2 = pgf.get_component_size_dist( mo.Exponential(self.kappa,self.p0), 4096) #J-G. version
+        return eta_2[1:s_max]
 
     def calculate_final_size(self):
         '''
