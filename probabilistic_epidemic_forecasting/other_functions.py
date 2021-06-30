@@ -7,7 +7,9 @@ import matplotlib.dates as mdates
 import mpmath as mpm
 import scipy as sc
 import time
-
+from math import factorial
+from numba import njit
+import math
 
 def load_ebola_dataframes():
     sheets = ["lab-confirmed_database.txt", "suspected_database.txt", "combined_database.txt"]
@@ -123,7 +125,6 @@ def relaxation_method(func, u_0=None):
     '''
     u = u_0
     u_i = func(u_0)
-    print('fct func_u0 = ', u_i)
     while (not np.isclose(u, u_i, rtol=0, atol=1e-10)):
         u = u_i
         u_i = func(u)
@@ -139,7 +140,7 @@ def relaxation_for_arrays(func, u_0=None):
     '''
     u = u_0
     u_i = func(u_0)
-    while (not np.allclose(u.astype(complex), u_i.astype(complex), rtol=1e-08, atol=1e-10)):
+    while (not np.allclose(u.astype(complex), u_i.astype(complex), atol=1e-10)):
         u = u_i
         u_i = func(u)
     return u_i
@@ -162,3 +163,103 @@ def polylog_ext(order, z):
     sum = np.sum(result_i)
     Li_p_z = sum + sc.gamma(1-p) * (-omega)**(p-1)
     return Li_p_z
+
+def partitions(n, k, a):
+    if k == 1 and a <= n :
+        yield [n]
+    elif n > 0 and k > 0:
+        for x in range(a, n):
+            for p in partitions(n-x, k-1, x):
+                yield [x] + p
+
+def prod(liste):
+    '''
+    Return the product of all elements in input list
+    '''
+    prod = 1
+    for i in liste:
+        prod *= i
+    return prod
+
+@njit
+def fast_prod(array):
+    '''
+    Return the product of all elements in input list
+    '''
+    prod = 1.0
+    for i in array:
+        prod *= i
+    return prod
+
+def remove_values_from_list(the_list, val):
+   return [value for value in the_list if value != val]
+
+FACTORIAL_TABLE = np.array([
+    1, 1, 2, 6, 24, 120, 720, 5040, 40320,
+    362880, 3628800, 39916800, 479001600,
+    6227020800, 87178291200, 1307674368000,
+    20922789888000, 355687428096000, 6402373705728000,
+    121645100408832000, 2432902008176640000], dtype='int64')
+
+@njit
+def fast_factorial(n):
+    if n > 20:
+        return math.gamma(n+1)
+    return FACTORIAL_TABLE[n]
+
+@njit
+def find_k_fast(array):
+    '''
+    Returns a liste of permutations for the calculation of analytical SpecialPowExpcut small comp dist
+    '''
+    m = fast_factorial(len(array))
+    permutations = 1
+    permutations *= fast_factorial(np.count_nonzero(array==array[0]))
+    array_copy = array 
+    to_remove = array_copy[0]
+    compteur = 0
+    for i, value in enumerate(array_copy):
+        if value == to_remove:
+            array = np.delete(array,i-compteur)
+            compteur += 1
+    while len(array) >= 1:
+        permutations *= fast_factorial(np.count_nonzero(array==array[0]))
+        array_copy = array 
+        to_remove = array_copy[0]
+        compteur = 0
+        for i, value in enumerate(array_copy):
+            if value == to_remove:
+                array = np.delete(array,i-compteur)
+                compteur += 1
+    return m/permutations
+
+def find_k(liste):
+    '''
+    Returns the permutation coefficient for the calculation of analytical SpecialPowExpcut small components dist
+    '''
+    m = factorial(len(liste))
+    permutations = 1
+    permutations *= factorial(liste.count(liste[0]))
+    liste = remove_values_from_list(liste, liste[0])
+    while liste:
+        permutations *= factorial(liste.count(liste[0]))
+        liste = remove_values_from_list(liste, liste[0])
+    return m/permutations
+
+@njit
+def fast_frac5(array, tau):
+    frac5 = 0
+    for i in array:
+        frac5 += find_k_fast(i)/(fast_prod(i))**tau
+    return frac5
+
+@njit
+def fast_binom(n, k):
+    return fast_factorial(n) // fast_factorial(k) // fast_factorial(n - k)
+
+@njit
+def fast_frac4(s, partition, tau):
+    frac4 = 0.0
+    for m in range(1,s-1): # de 1 à s-2
+        frac5 = fast_frac5(partition[m], tau)
+        frac4 += frac5 * fast_binom(s, m)
