@@ -198,9 +198,7 @@ class SpecialPowExpcut(object):
             sel_vect = np.random.uniform(size=size) < k**self.tau
             drawn[sel_vect]= k[sel_vect]
             enough += sel_vect
-        drawn = np.array([int(i) for i in drawn])         
-        #print('old type=', drawn2)
-        #print('new=', drawn)
+        drawn = np.array([int(i) for i in drawn])
         return drawn
 
     def small_comp_dist(self, s_max):
@@ -254,12 +252,6 @@ class SpecialPowExpcut(object):
                     frac4 += frac5 * spec.binom(s, m)    
                 prob = frac1*frac2*frac3*frac4/(s-1)
                 distribution.append(prob)
-            '''
-            else:
-                partition = np.array(PARTITION_TABLE[s], dtype=np.ndarray)
-                frac4 = fct.fast_frac4(s,partition,self.tau)
-                '''
-            
         return distribution
 
 
@@ -412,7 +404,7 @@ class Exponential(object):
         Computes analytically the small components distribution
 
         '''
-        eta_2 = pgf.get_component_size_dist( mo.Exponential(self.kappa,self.p0), 4096) #J-G. version
+        #eta_2 = pgf.get_component_size_dist( mo.Exponential(self.kappa,self.p0), 4096) #J-G. version
         eta_a = [0,self.p0]
         for s in range(2,s_max):
             frac1 = (1-self.p0)/(1-np.exp(1/self.kappa))
