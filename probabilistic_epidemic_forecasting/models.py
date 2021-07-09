@@ -254,14 +254,17 @@ class NegativeBinomial(object):
         return sp.stats.nbinom.pmf(k, self.s, 1 - self.p)
     
     def G1(self, x):
-        return ((1 - self.p) / (1 - x * self.p)) ** self.s
+        #return ((1 - self.p) / (1 - x * self.p)) ** self.s
+        return (1 + (self.s / self.p) * (1 - x)) ** (-self.p)
     
     def _G0(self, x):
-        return self.z * ((1 - self.p) ** self.s) / ((1 - self.s) * self.p) *\
-            ((1 - self.p) ** (1 - self.s) - (1 - self.p * x) ** (1 - self.s)) + 1
+        #return self.z * ((1 - self.p) ** self.s) / ((1 - self.s) * self.p) *\
+            #((1 - self.p) ** (1 - self.s) - (1 - self.p * x) ** (1 - self.s)) + 1
+        return self.p0 + (1 - self.p0) * ((1 - (1 - self.s * x / (self.s + self.p))**(1 -self.p)) / (1 - ( self.p / (self.s + self.p)) ** (1 - self.p)))
 
     def _G0_s_is_0(self, x):
-        return self.z * (1 - self.p) / self.p * np.log((1 - self.p) / (1 - self.p * x)) + 1
+        #return self.z * (1 - self.p) / self.p * np.log((1 - self.p) / (1 - self.p * x)) + 1
+        return self.p0 + (1 - self.p0) *(1 - np.log(1 + self.s * (1 - x)) / np.log(1 + self.s))
 
     def _get_z(self, p0):
         """Get the mean of G0 corresponding to a particular choice of p0"""
