@@ -15,19 +15,6 @@ import sys
 from .other_functions import *
 from . import excess_degree_distribution as EDD
 
-def load_ebola_dataframes():
-    sheets = ["lab-confirmed_database.txt", "suspected_database.txt", "combined_database.txt"]
-    path = str(os.path.dirname(__file__)) + "/epidemic_data/"
-    confirmed_df = pd.read_csv(path+sheets[0])
-    suspected_df = pd.read_csv(path+sheets[1])
-    combined_df = pd.read_csv(path+sheets[2])
-
-    return confirmed_df, suspected_df, combined_df
-
-
-
-
-
 
 class InvalidDistribution(Exception):
     def __init__(self, variable, ):
@@ -464,7 +451,6 @@ class Simulation:
         plt.legend()
         plt.ylim([max(min(percentile_curve),1e-8), 1])
         plt.xlim([0, x_limit])
-        #plt.show()
         return percentile_and_mean_to_save
 
 
