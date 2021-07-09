@@ -2,7 +2,7 @@ from probabilistic_epidemic_forecasting import Simulation
 import numpy as np
 
 if __name__ == "__main__":
-
+    print(int(1.9))
     config_dict = {'param_A': {'distribution': 'uniform',  # mean R0 (NBinom) or kapppa (PowExpCut)
                                                            # high R0 increases dramatically simulation time
                           # Change the parameters corresponding to the chosen distribution
