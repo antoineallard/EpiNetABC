@@ -24,8 +24,7 @@ def load_ebola_dataframes():
 
     return confirmed_df, suspected_df, combined_df
 
-epicurve_dictionnary = get_epicurve(load_ebola_dataframes()[0])[1]
-epicurve =  get_epicurve(load_ebola_dataframes()[0])[0]
+
 
 
 
@@ -59,8 +58,8 @@ class Simulation:
         self.degree_dist = config_dict['excess_outward_degree_distributions']           # Excess Degree Distribution of network
         self.tolerances = config_dict['tolerances']                                     # Refined windows of tolerance
         self.configuration = config_dict                                                # Rest of dictionnary for param distributions
-        self.real_epicurve = get_epicurve(load_ebola_dataframes()[2])[0]
-
+        self.data_path = config_dict['data_path']
+        self.real_epicurve = get_epicurve(pd.read_csv(self.data_path))
         
         #EDD_obj : Excess Degree Distribution object
         if self.degree_dist == 'SpecialNBinom':
