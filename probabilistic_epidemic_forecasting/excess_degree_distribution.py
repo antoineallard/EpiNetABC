@@ -97,6 +97,7 @@ class SpecialNBinom(object):
         '''
         Computes analytically the small components distribution
         '''
+        #eta_s = pgf.get_component_size_dist( mo.NegativeBinomial(self.R0, self.k,self.p0), 4096) #J-G version
         distribution = [self.p0] 
         for s in range(2,s_max):
             frac_1 = (1 - self.p0) / np.math.factorial(s - 1)
@@ -188,7 +189,18 @@ class SpecialPowExpcut(object):
         Draws time of infection for next wave of size wave_size from self.distribution
         '''
         prob_p = self.tau/ (self.kappa + self.tau) 
-        drawn = sp.stats.nbinom.rvs(n=self.tau, p=prob_p, size=size)
+        drawn2 = sp.stats.nbinom.rvs(n=self.tau, p=prob_p, size=size)
+        drawn = np.zeros(size)
+        enough = np.array([False for i in range(size)])
+        while not np.all(enough):
+            r = np.random.uniform(size=size)
+            k = (-self.kappa*np.log(1-r)*np.array([not i for i in enough])).astype(int)
+            sel_vect = np.random.uniform(size=size) < k**self.tau
+            drawn[sel_vect]= k[sel_vect]
+            enough += sel_vect
+        drawn = np.array([int(i) for i in drawn])         
+        #print('old type=', drawn2)
+        #print('new=', drawn)
         return drawn
 
     def small_comp_dist(self, s_max):
@@ -206,10 +218,7 @@ class SpecialPowExpcut(object):
             eta_s = self.compute_analytical_distribution(s_max) #Analytical version (slow)
         #end= time.time()
         #print('analytical:', end-start)
-        #plt.semilogy(eta_a)
-        #plt.semilogy(eta_3)
-        #plt.xlim(1,s_max)
-        #plt.show()
+        
         return eta_s[1:s_max] 
 
 
@@ -262,7 +271,7 @@ class Poisson(object):
     def __init__(self):
         # init
         self.params = [r'$z$', r'$\sigma$', r'$\gamma_{shape}$']
-        self.label = [r'$\tilde{z}_0$=']
+        self.label = [r'$\tilde{z}$=']
         self.params_values = [None,None,None]
         self.num_param = 3  # number of parameters
         self.z = None
@@ -341,7 +350,7 @@ class Exponential(object):
     def __init__(self):
         # init
         self.params = [r'$\kappa$', r'$\sigma$', r'$\gamma_{shape}$']
-        self.label = [r'$\tilde{\kappa}_0$=']
+        self.label = [r'$\tilde{\kappa}$=']
         self.params_values = [None,None,None]
         self.num_param = 3  # number of parameters
         self.kappa = None
@@ -403,13 +412,16 @@ class Exponential(object):
         Computes analytically the small components distribution
 
         '''
-        #z = np.exp(2j * np.pi * np.arange(resolution) / resolution)
-        #get_H_1 = lambda _H_1: np.multiply(z, self.G1(x=_H_1))
-        #H_1 = fct.relaxation_for_arrays(func=get_H_1, u_0=np.ones(resolution))
-        #H_0_z = np.multiply(z, self.G0(x=H_1))
-        #eta_s =  np.multiply(1/resolution, np.absolute(np.fft.fft(H_0_z))) #Bastian Version
         eta_2 = pgf.get_component_size_dist( mo.Exponential(self.kappa,self.p0), 4096) #J-G. version
-        return eta_2[1:s_max]
+        eta_a = [0,self.p0]
+        for s in range(2,s_max):
+            frac1 = (1-self.p0)/(1-np.exp(1/self.kappa))
+            frac1p5 = 1/(np.log(np.exp(1/self.kappa)-1)-1/self.kappa)
+            frac2 = (1-np.exp(-1/self.kappa))**s / fct.fast_factorial(s-1)
+            frac3 = spec.gamma(2*s-2)/spec.gamma(s)
+            frac4 = np.exp((2-s)/self.kappa)
+            eta_a.append(frac1*frac1p5*frac2*frac3*frac4)
+        return eta_a[1:s_max]
 
     def calculate_final_size(self):
         '''
@@ -419,8 +431,6 @@ class Exponential(object):
         R_infinity = 1 - self.G0(u)
         return R_infinity
 
-'''
-For futur distributions
 
 def compute_undirected_distribution(s_max, degree_distr, **epidedmic_parameters):
     #Compute small composants size distributions with FFT method
@@ -430,8 +440,6 @@ def compute_undirected_distribution(s_max, degree_distr, **epidedmic_parameters)
     network = ntk.Undirected(degree_distr)
     z = np.exp(2j * np.pi * np.arange(s_max) / s_max)
     get_H_1 = lambda _H_1: np.multiply(z, network.G_1(x=_H_1, **epidedmic_parameters))
-    H_1 = fb.relaxation_method(func=get_H_1, u_0=np.ones(s_max))
+    H_1 = fct.relaxation_for_arrays(func=get_H_1, u_0=np.ones(s_max))
     H_0_z = np.multiply(z, network.G_0(x=H_1, **epidedmic_parameters))
     return np.multiply(1/s_max, np.absolute(np.fft.fft(H_0_z)))
-'''
-
