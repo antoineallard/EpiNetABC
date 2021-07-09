@@ -1,5 +1,5 @@
 import tkinter as tk
-from tkinter import Tk, ttk
+from tkinter import Tk, ttk, filedialog
 
 
 class App(tk.Tk):
@@ -20,6 +20,9 @@ class App(tk.Tk):
         self.sigma.set('  ')
         self.gamma_shape = tk.StringVar()
         self.gamma_shape.set('  ')
+
+        self.path_chosen_var = tk.StringVar()
+        self.path_chosen_var.set('No data chosen yet')
 
         self.param_A_type_var = tk.StringVar()
         self.param_A_type_var.set('uniform')
@@ -219,6 +222,14 @@ class App(tk.Tk):
         self.tolerances_entry_var.set('30,30')
         self.tolerances_entry = ttk.Entry(self, textvariable=self.tolerances_entry_var)
         self.tolerances_entry.grid(column=1, row=22, **padding)
+        
+        # File search button
+        self.path_label = ttk.Label(self, text='Raw data path',font=('TkDefaultFont', 9, 'bold'))
+        self.path_label.grid(column=0, row=23, **padding)
+        self.explore_button = ttk.Button(self, text='Choose raw data', command=self.explore)
+        self.explore_button.grid(column=1, row=23, **padding)
+        self.path_chosen = ttk.Label(self, textvariable=self.path_chosen_var,font=('TkDefaultFont', 9))
+        self.path_chosen.grid(column=0, row=24, **padding, columnspan=2)
 
         # Submit Button
         submit_button = ttk.Button(self, text='Submit', command=self.submit)
@@ -255,8 +266,16 @@ class App(tk.Tk):
                    'excess_outward_degree_distributions': self.degree_dist_var.get(),  
                    'tolerances' : [[int(i) for i in self.windows_entry_var.get().split(',')],
                                     [float(i) for i in self.tolerances_entry_var.get().split(',')]],
-                   'notes': ''} 
+                   'data_path': self.path} 
 
+    def explore(self):
+        self.path = filedialog.askopenfilename(initialdir = "/",
+                                            title = "Select a File",
+                                            filetypes = (("Text files",
+                                                            "*.txt*"),
+                                                        ("all files",
+                                                            "*.*")))
+        self.path_chosen_var.set(self.path)
     
     def remove_C(self):
         self.param_C_label.grid_remove()

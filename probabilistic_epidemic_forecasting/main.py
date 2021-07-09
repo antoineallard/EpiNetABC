@@ -9,6 +9,7 @@ from scipy.stats import nbinom, gamma, norm, loguniform
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import time
+import sys
 
 # local imports
 from .other_functions import *
@@ -360,7 +361,12 @@ class Simulation:
                 selection_vector = np.append(selection_vector, True)
             else:
                 selection_vector = np.append(selection_vector, False)
-        return selection_vector
+        if any(selection_vector):
+            return selection_vector
+        else: 
+            tqdm.write('No simulation accepted')
+            sys.exit()
+
 
     # ============================================ #
     #             Figure generation                #
