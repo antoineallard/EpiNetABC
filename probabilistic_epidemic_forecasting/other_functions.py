@@ -37,7 +37,7 @@ def get_epicurve(dataframe):
     epicurve_dictionnary = {}
     for days_since_outbreak, nb_infected in zip(np.arange(n_bins), epicurve):
         epicurve_dictionnary[days_since_outbreak] = nb_infected
-    return epicurve, epicurve_dictionnary
+    return epicurve #, epicurve_dictionnary
 
 
 def get_simulation_arrays_from_dataframe(dataframe, n_params):
