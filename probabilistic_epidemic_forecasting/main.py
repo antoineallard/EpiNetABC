@@ -19,7 +19,7 @@ from . import excess_degree_distribution as EDD
 class InvalidDistribution(Exception):
     def __init__(self, variable, ):
         self.variable = variable
-        self.message = 'This variable does not have been assigned a valid distribution: ' + variable
+        self.message = 'This variable has not been assigned a valid distribution: ' + variable
         super().__init__(self.message)
 
 
