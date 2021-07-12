@@ -8,6 +8,8 @@ import matplotlib.pyplot as plt
 import time
 import pickle
 
+from tqdm.std import tqdm
+
 from . import other_functions as fct
 from . import models as mo
 from . import pgf_solvers as pgf
