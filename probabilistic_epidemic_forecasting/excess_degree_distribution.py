@@ -200,7 +200,7 @@ class SpecialPowExpcut(object):
             sel_vect = np.random.uniform(size=size) < k**self.tau
             drawn[sel_vect]= k[sel_vect]
             enough += sel_vect
-        drawn = np.array([int(i) for i in drawn])
+        drawn = np.array([int(round(i)) for i in drawn])
         return drawn
 
     def small_comp_dist(self, s_max):

@@ -2,7 +2,6 @@ from probabilistic_epidemic_forecasting import Simulation
 import numpy as np
 
 if __name__ == "__main__":
-    print(int(1.9))
     config_dict = {'param_A': {'distribution': 'uniform',  # mean R0 (NBinom) or kapppa (PowExpCut)
                                                            # high R0 increases dramatically simulation time
                           # Change the parameters corresponding to the chosen distribution
@@ -37,6 +36,7 @@ if __name__ == "__main__":
                    'N_simulations': 500,                                   # Total number of iteration in ABC 
                    'excess_outward_degree_distributions': 'SpecialPowExpcut',  # Secondary infections
                    'tolerances': [[100],[50]],                  # Refined windows of tolerance [[day,day,day...],[tol,tol,tol...]]
+                   'data_path': "..\Epidemic_forecasting_data\combined_database.txt",
                    'notes': ''}
 
     simulation_example = Simulation(config_dict)
