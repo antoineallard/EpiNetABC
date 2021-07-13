@@ -49,10 +49,10 @@ class Simulation:
         self.real_epicurve = get_epicurve(pd.read_csv(self.data_path))
         
         #EDD_obj : Excess Degree Distribution object
-        if self.degree_dist == 'SpecialNBinom':
-            self.EDD_obj = EDD.SpecialNBinom()
-        if self.degree_dist == 'SpecialPowExpcut':
-            self.EDD_obj = EDD.SpecialPowExpcut()
+        if self.degree_dist == 'NBinom':
+            self.EDD_obj = EDD.NBinom()
+        if self.degree_dist == 'ShiftedPowExpcut':
+            self.EDD_obj = EDD.ShiftedPowExpcut()
         if self.degree_dist == 'Poisson':
             self.EDD_obj = EDD.Poisson()
         if self.degree_dist == 'Exponential':
@@ -342,7 +342,9 @@ class Simulation:
         tolerance_array = np.zeros((len(simulation_array_at_eval_days),len(evaluation_days)))
         for day, tol in enumerate(self.tolerances[1]):
             tolerance_array[: , day] = np.isclose(simulation_array_at_eval_days[: , day], real_array[: , day],   rtol = tol/100)
+        pbar3 = tqdm(total=len(tolerance_array),colour='red')
         for row in tolerance_array:
+            pbar3.update()
             if all(row):
                 selection_vector = np.append(selection_vector, True)
             else:
@@ -395,8 +397,7 @@ class Simulation:
         '''
         Compile and draw small component using pyplot
 
-        Params: parameters(array): infered parameters from ABC, degree_distr: Type of degree distribution(Poisson, PowExpcut, NBinom or SpecialNBinom)(Tuple), 
-                s_max: maximum comp size evaluated (int), color(str): color of the drawn small comp distr, , 
+        Params: s_max: maximum comp size evaluated (int), color(str): color of the drawn small comp distr,
                 
 
         Returns: Array containing distribution of probabilities of sizes of small-sized comp
