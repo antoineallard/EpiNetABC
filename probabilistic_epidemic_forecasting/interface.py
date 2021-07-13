@@ -94,7 +94,7 @@ class App(tk.Tk):
 
         # Combobox for degree distribution
         ttk.Label(self, text='Excess Degree Distribution (EDD):', font=('TkDefaultFont', 10, 'bold')).grid(column=0, row=0, **padding)
-        self.degree_distribution = ttk.Combobox(self, value =('SpecialNBinom','SpecialPowExpcut', 'Poisson','Exponential'), textvariable=self.degree_dist_var)
+        self.degree_distribution = ttk.Combobox(self, value =('NBinom','ShiftedPowExpcut', 'Poisson','Exponential'), textvariable=self.degree_dist_var)
         self.degree_distribution.grid(column=1, row=0, **padding)
         self.degree_distribution.current(0)
         self.degree_distribution.bind("<<ComboboxSelected>>", self.fix_params)
@@ -310,12 +310,12 @@ class App(tk.Tk):
 
     def fix_params(self, event):
         distr = event.widget.get()
-        if distr == 'SpecialNBinom':
+        if distr == 'NBinom':
             self.param_A.set('R_0 prior distribution')
             self.param_B.set('k prior distribution')
             self.show_B()
             self.remove_C()
-        if distr == 'SpecialPowExpcut':
+        if distr == 'ShiftedPowExpcut':
             self.param_A.set('Kappa prior distribution')
             self.param_B.set('tau prior distribution')
             self.show_B()
