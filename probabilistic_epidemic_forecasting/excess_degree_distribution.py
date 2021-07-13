@@ -11,8 +11,6 @@ import pickle
 from tqdm.std import tqdm
 
 from . import other_functions as fct
-from . import models as mo
-from . import pgf_solvers as pgf
 from .Tools import FunctionBookshelf as fbs
 from .Tools import NetworkToolKit as ntk
 
@@ -20,9 +18,9 @@ from .Tools import NetworkToolKit as ntk
 
 ParameterError = ValueError("Parameter out of range.")
 
-class SpecialNBinom(object):
-    """Special Negative-binomial model."""
-    def __init__(self):
+class NBinom(object):
+    """ Negative-binomial model."""
+    def __init__(self, manual_p0=False):
         # init
         self.params = [r'$R_0$', r'$k$', r'$\sigma$', r'$\gamma_{shape}$']
         self.label = [r'$\tilde{R}_0$=', r'$\tilde{k}$=']
@@ -31,6 +29,8 @@ class SpecialNBinom(object):
         self.k = None
         self.R0 = None
         self.p0 = None
+        if manual_p0:
+            self.p0 = manual_p0
         self.sigma = None
         self.gamma_shape = None
         
@@ -38,7 +38,8 @@ class SpecialNBinom(object):
         self.set_param_A(params[0])
         self.set_param_B(params[1])
         self.set_param_C(params[2])
-        self.set_p0()
+        if self.p0 is None:
+            self.set_p0()
         if simulation:
             self.set_sigma(params[3])
             self.set_gamma_shape(params[4])
@@ -73,9 +74,6 @@ class SpecialNBinom(object):
 
     def set_param_C(self, alph):
         pass
-
-    def __repr__(self):
-        return "SpecialNegativeBinomial(k={0:.5f}, R0={1:.5f},p0={2:.5f})".format(self.k, self.R0, self.p0)
     
     def G1(self, x):
         return (1 + (self.R0 / self.k) * (1 - x)) ** (-self.k)
@@ -123,9 +121,9 @@ class SpecialNBinom(object):
 with open("test50.txt", "rb") as fp:
     PARTITION_TABLE = pickle.load(fp)
 
-class SpecialPowExpcut(object):
-    """Special PowExpcut model."""
-    def __init__(self):
+class ShiftedPowExpcut(object):
+    """Shifted PowExpcut model."""
+    def __init__(self, manual_p0=False):
 
         self.params = [r'$\kappa$', r'$\tau$', r'$\sigma$', r'$\gamma_{shape}$']
         self.label = [r'$\tilde{\kappa}$=', r'$\tilde{\tau}$=']
@@ -134,6 +132,8 @@ class SpecialPowExpcut(object):
         self.kappa = None
         self.tau = None
         self.p0 = None
+        if manual_p0:
+            self.p0 = manual_p0
         self.sigma = None
         self.gamma_shape = None
         
@@ -144,7 +144,8 @@ class SpecialPowExpcut(object):
         if simulation:
             self.set_sigma(params[3])
             self.set_gamma_shape(params[4])
-        self.set_p0()
+        if self.p0 is None:
+            self.set_p0()
 
     def set_p0(self):
         Li = np.frompyfunc(lambda degree, x: mpm.fp.polylog(degree, x), 2, 1)
@@ -179,10 +180,16 @@ class SpecialPowExpcut(object):
         pass
 
     
-    def G1(self, x):
+    def G1(self, x, fft=False):
+        polylog_tau = np.frompyfunc(lambda z: mpm.fp.polylog(self.tau, z), 1, 1)
+        if fft:
+            return polylog_tau(x * np.exp(-1 / self.kappa)) / (float(mpm.fp.polylog(self.tau, np.exp(-1 / self.kappa))) * x)
         return (1/x) * (float(mpm.fp.polylog(self.tau, x*np.exp(-1 / self.kappa)))) * (1/float(mpm.fp.polylog(self.tau, np.exp(-1 / self.kappa))))
     
-    def G0(self, x):
+    def G0(self, x, fft=False):
+        polylog_tau_p1 = np.frompyfunc(lambda z: mpm.fp.polylog(self.tau + 1, z), 1, 1)
+        if fft:
+            return self.p0 + (1 - self.p0) * ((polylog_tau_p1(x * np.exp(-1 / self.kappa)))) * (1/float(polylog_tau_p1(np.exp(-1 / self.kappa))))
         return self.p0 + (1 - self.p0) * (float(mpm.fp.polylog(self.tau + 1, x * np.exp(-1 / self.kappa)))) * (1/float(mpm.fp.polylog(self.tau + 1, np.exp(-1 / self.kappa))))
     
         
@@ -190,8 +197,6 @@ class SpecialPowExpcut(object):
         '''
         Draws time of infection for next wave of size wave_size from self.distribution
         '''
-        prob_p = self.tau/ (self.kappa + self.tau) 
-        drawn2 = sp.stats.nbinom.rvs(n=self.tau, p=prob_p, size=size)
         drawn = np.zeros(size)
         enough = np.array([False for i in range(size)])
         while not np.all(enough):
@@ -207,17 +212,11 @@ class SpecialPowExpcut(object):
         '''
         Computes analytically the small components distribution
         '''
-        #eta_s = compute_undirected_distribution(1000, 'SpecialPowExpcut', kappa=self.kappa, tau=self.tau) #Bastian version
-        #start = time.time()
         if s_max > 45:
-            eta_s = pgf.get_component_size_dist( mo.ShiftedPowerLawCutoff(self.tau, self.kappa,self.p0), 4096) #J-G. version
-        #end= time.time()
-        #print('numerical:', end-start)
-        #start = time.time()
+            # eta_s2 = pgf.get_component_size_dist( mo.ShiftedPowerLawCutoff(self.tau, self.kappa,self.p0), 4096) #J-G. version
+            eta_s = get_component_size_dist(self, 4096) # Numerical version (faster for s>45)
         if s_max < 46: 
-            eta_s = self.compute_analytical_distribution(s_max) #Analytical version (slow)
-        #end= time.time()
-        #print('analytical:', end-start)
+            eta_s = self.compute_analytical_distribution(s_max) #Analytical version 
         
         return eta_s[1:s_max] 
 
@@ -262,7 +261,7 @@ class SpecialPowExpcut(object):
 
 class Poisson(object):
     """Poisson distribution model."""
-    def __init__(self):
+    def __init__(self, manual_p0=False):
         # init
         self.params = [r'$z$', r'$\sigma$', r'$\gamma_{shape}$']
         self.label = [r'$\tilde{z}$=']
@@ -270,6 +269,8 @@ class Poisson(object):
         self.num_param = 3  # number of parameters
         self.z = None
         self.p0 = None
+        if manual_p0:
+            self.p0 = manual_p0
         self.sigma = None
         self.gamma_shape = None
         
@@ -277,7 +278,8 @@ class Poisson(object):
         self.set_param_A(params[0])
         self.set_param_B(params[1])
         self.set_param_C(params[2])
-        self.set_p0()
+        if self.p0 is None:
+            self.set_p0()
         if simulation:
             self.set_sigma(params[3])
             self.set_gamma_shape(params[4])
@@ -341,7 +343,7 @@ class Poisson(object):
 
 class Exponential(object):
     """Geometric distribution model with p=exp(-1/kappa)."""
-    def __init__(self):
+    def __init__(self, manual_p0=False):
         # init
         self.params = [r'$\kappa$', r'$\sigma$', r'$\gamma_{shape}$']
         self.label = [r'$\tilde{\kappa}$=']
@@ -349,6 +351,8 @@ class Exponential(object):
         self.num_param = 3  # number of parameters
         self.kappa = None
         self.p0 = None
+        if manual_p0:
+            self.p0 = manual_p0
         self.sigma = None
         self.gamma_shape = None
         
@@ -356,7 +360,8 @@ class Exponential(object):
         self.set_param_A(params[0])
         self.set_param_B(params[1])
         self.set_param_C(params[2])
-        self.set_p0()
+        if self.p0 is None:
+            self.set_p0()
         if simulation:
             self.set_sigma(params[3])
             self.set_gamma_shape(params[4])
@@ -426,14 +431,49 @@ class Exponential(object):
         return R_infinity
 
 
-def compute_undirected_distribution(s_max, degree_distr, **epidedmic_parameters):
-    #Compute small composants size distributions with FFT method
-    #Params: s_max: maximum comp size evaluated (int), degree_distr: Type of degree distribution(str)(Poisson, PowExpcut, NBinom or SpecialNBinom), 
-    #        epidedmic_parameters: Parameters associated to the type of degree distribution 
-    #Returns: Array containing distribution of probabilities of sizes of small-sized comp
-    network = ntk.Undirected(degree_distr)
-    z = np.exp(2j * np.pi * np.arange(s_max) / s_max)
-    get_H_1 = lambda _H_1: np.multiply(z, network.G_1(x=_H_1, **epidedmic_parameters))
-    H_1 = fct.relaxation_for_arrays(func=get_H_1, u_0=np.ones(s_max))
-    H_0_z = np.multiply(z, network.G_0(x=H_1, **epidedmic_parameters))
-    return np.multiply(1/s_max, np.absolute(np.fft.fft(H_0_z)))
+# ============================================================================ #
+#                             Common functions                                 #
+# ============================================================================ #
+
+
+
+def get_component_size_dist(model, resolution=4096):
+    """Solve for the distribution of component sizes using FFTs."""
+
+    # Sample of the unit circle
+    z = np.exp(2 * np.pi * complex(0, 1) * np.arange(resolution) / resolution)
+
+    # Compute the (evaluated) Kn PGF.
+    A_n = get_An(z, model)
+    K_n = get_Kn(z, A_n, model)
+
+    # Extract coefficient with the inverse FFT.
+    distribution = np.roll(np.absolute(np.fft.ifft(K_n))[::-1], 1)
+    return distribution
+
+def get_An(x, model):
+    """Compute the (evaluated) An probability generating function.
+
+    Solves for An by iteration of An(x) = x * G1(An(x)).
+    """
+    try:
+        iter(x)
+    except TypeError:
+        x = np.array([x])
+    An = 0.001 * np.ones(len(x))
+    new_An = np.zeros(len(x))
+    while True:
+        new_An = x * model.G1(An, fft=True)
+        if not np.allclose(An.astype(complex), new_An.astype(complex), atol=1e-10):
+            An = new_An.copy()
+        else:
+            break
+    return new_An
+
+def get_Kn(x, An, model):
+    """Compute the (evaluated) Kn probability generating function.
+
+    Solves directly using Kn = x * G0(An(x)).
+    """
+    return x * model.G0(An, fft=True)
+
