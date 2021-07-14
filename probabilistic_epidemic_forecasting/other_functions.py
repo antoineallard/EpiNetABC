@@ -1,6 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.transforms as transforms
+from numpy.lib.type_check import real
 import seaborn as sns
 import pandas as pd
 import matplotlib.dates as mdates
@@ -83,12 +84,22 @@ def draw_tolerance_windows(tolerances, real_epicurve):
     Params: tolerances(list): all windows of tolerances e.g [[30],[15]] meaning one evaluation at day 30 with 15% relative tolerance
     '''
     for i in range(len(tolerances[0])):
-        down = (real_epicurve[tolerances[0][i]-1]-0.01 * tolerances[1][i] * real_epicurve[tolerances[0][i]-1])      # -1 because days are counted from 0
-        up = ( real_epicurve[tolerances[0][i]-1] + 0.01 * tolerances[1][i] * real_epicurve[tolerances[0][i]-1])     # idem    
         plt.errorbar(tolerances[0][i]-1, real_epicurve[tolerances[0][i]-1], yerr=0.01 * tolerances[1][i] * real_epicurve[tolerances[0][i]-1], 
                         ecolor='green', alpha=0.5, elinewidth=2, fmt='none', barsabove=True, capsize=3)
 
-def draw_ABC_figure(simulation_array, config_array, real_epicurve, param_names, max_time, tolerances, N_simul):
+def draw_asymmetric_tolerance_windows(tolerances, real_epicurve):
+    '''
+    adds tolerance windows to ABC_figure
+
+    Params: tolerances(dict): all windows of tolerances e.g {30:(15,30), 45:(5,25)}
+    '''
+    for i in tolerances:
+        down = real_epicurve[i-1]*(0.01 * tolerances[i][0] )   # -1 because days are counted from 0
+        up =  real_epicurve[i-1] * (0.01 * tolerances[i][1])   # idem    
+        plt.errorbar(i-1, real_epicurve[i-1], yerr=([down],[up]), 
+                        ecolor='green', alpha=0.5, elinewidth=2, fmt='none', barsabove=True, capsize=3)
+
+def draw_ABC_figure(simulation_array, config_array, real_epicurve, param_names, max_time, tolerances, N_simul, asym_tol=False):
     '''
     Plots raw data and simulation results. y: Number of cases x:Number of days since outbreak
 
@@ -104,6 +115,8 @@ def draw_ABC_figure(simulation_array, config_array, real_epicurve, param_names, 
     fig_ax1.text(0.55, 0.85, color='grey', s='+{:d}, -{:d} % tolerance'.format(int(tolerances[1][-1]), abs(int(tolerances[1][-1]))), transform=fig_ax1.transAxes)
     fig_ax1.fill_between(np.arange(0, tolerances[0][-1]), real_epicurve[:tolerances[0][-1]]*(tolerances[1][-1]/100+1),
                          real_epicurve[:tolerances[0][-1]]*(1-tolerances[1][-1]/100), color='turquoise')
+    if asym_tol:
+        draw_asymmetric_tolerance_windows(asym_tol, real_epicurve)
     draw_tolerance_windows(tolerances, real_epicurve)
     fig_ax1.set_title('{:d} retained trajectories \n out of {:d} '.format(np.shape(simulation_array)[0], N_simul))
     fig_ax1.set_ylabel('Cases')
