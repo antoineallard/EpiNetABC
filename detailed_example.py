@@ -34,7 +34,7 @@ if __name__ == "__main__":
                    'max_cases': 1e4,                                        # Maximum cases before the simulation is stopped
                    'max_time': 100,                                         # Maximum simulation days (day 0 included)
                    'N_simulations': 500,                                   # Total number of iteration in ABC 
-                   'excess_outward_degree_distributions': 'ShiftedPowExpcut',  # Secondary infections
+                   'excess_outward_degree_distributions': 'NBinom',  # Secondary infections
                    'tolerances': [[100],[25]],                  # Refined windows of tolerance [[day,day,day...],[tol,tol,tol...]]
                    'data_path': "..\Epidemic_forecasting_data\combined_database.txt",
                    'notes': ''}
@@ -46,5 +46,5 @@ if __name__ == "__main__":
     simulation_example.refine_tolerance() 
     simulation_example.generate_prior_posterior_parameter_distributions_figure()
     simulation_example.generate_ABC_figure()
-    simulation_example.compute_and_draw_small_size_components_distributions(color='orange', s_max=80)
+    simulation_example.compute_and_draw_small_size_components_distributions(color='orange', s_max=40)
     
