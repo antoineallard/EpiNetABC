@@ -10,6 +10,7 @@ import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import time
 import sys
+import pickle
 
 # local imports
 from .other_functions import *
@@ -35,7 +36,7 @@ class Simulation:
     # ============================================ #
 
 
-    def __init__(self, config_dict):
+    def __init__(self, config_dict, manual_p0=False):
 
         self.seed = config_dict['seed']                                                 # Number of initial cases
         self.max_cases = config_dict['max_cases']                                       # Maximum number of cases
@@ -49,14 +50,15 @@ class Simulation:
         self.real_epicurve = get_epicurve(pd.read_csv(self.data_path))
         
         #EDD_obj : Excess Degree Distribution object
+        self.p0 = manual_p0
         if self.degree_dist == 'NBinom':
-            self.EDD_obj = EDD.NBinom()
+            self.EDD_obj = EDD.NBinom(manual_p0=self.p0)
         if self.degree_dist == 'ShiftedPowExpcut':
-            self.EDD_obj = EDD.ShiftedPowExpcut()
+            self.EDD_obj = EDD.ShiftedPowExpcut(manual_p0=self.p0)
         if self.degree_dist == 'Poisson':
-            self.EDD_obj = EDD.Poisson()
+            self.EDD_obj = EDD.Poisson(manual_p0=self.p0)
         if self.degree_dist == 'Exponential':
-            self.EDD_obj = EDD.Exponential()
+            self.EDD_obj = EDD.Exponential(manual_p0=self.p0)
 
         self.param_names = self.EDD_obj.params
         self.n_params = self.EDD_obj.num_param
@@ -66,12 +68,25 @@ class Simulation:
         self.simulation_array = None
         self.post_config_array = None 
         self.projection_array = None 
-
+        self.set_path()
         self.temporary_data_array = None
         self.dataframe = None
+        
+        
+        
+        self.create_folder()
+        self.save_dict(config_dict)
+
+    def set_path(self):
         self.path = "../Epidemic_forecasting_data/simulation_{}".format(str(datetime.datetime.now())[0:19].replace(":", "_"))
+        self.configuration['path']= self.path
+
+    def create_folder(self):
         os.makedirs(self.path)
 
+    def save_dict(self, config_dict):
+        with open(self.path+'/config_dict.pickle', 'wb') as handle:
+            pickle.dump(self.configuration, handle, protocol=pickle.HIGHEST_PROTOCOL)
 
     # ================================ #
     # Approximate Bayesian computation #
@@ -295,12 +310,12 @@ class Simulation:
         Redefines windows of tolerance for the simulation and writes a new .txt containing only refined succesful simulations
         '''
         tqdm.write('Rejecting invalid simulation according to refined tolerances...')
-        self.refined_results_path, self.refined_dataframe = self.multiple_asymmetric_selector(path=self.path)
+        self.refined_results_path, self.refined_dataframe = self.multiple_symmetric_selector(path=self.path)
         self.refined_dataframe.to_csv(self.refined_results_path)
 
 
     
-    def multiple_asymmetric_selector(self, path):
+    def multiple_symmetric_selector(self, path):
         '''
         Selects succesful simulations according to new windows of tolerance
 
