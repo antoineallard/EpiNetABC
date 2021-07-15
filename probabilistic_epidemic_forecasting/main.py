@@ -36,7 +36,7 @@ class Simulation:
     # ============================================ #
 
 
-    def __init__(self, config_dict, manual_p0=False):
+    def __init__(self, config_dict):
 
         self.seed = config_dict['seed']                                                 # Number of initial cases
         self.max_cases = config_dict['max_cases']                                       # Maximum number of cases
@@ -50,7 +50,7 @@ class Simulation:
         self.real_epicurve = get_epicurve(pd.read_csv(self.data_path))
         
         #EDD_obj : Excess Degree Distribution object
-        self.p0 = manual_p0
+        self.p0 = config_dict['manual_p0']
         if self.degree_dist == 'NBinom':
             self.EDD_obj = EDD.NBinom(manual_p0=self.p0)
         if self.degree_dist == 'ShiftedPowExpcut':
@@ -106,6 +106,9 @@ class Simulation:
         elif self.configuration['param_A']['distribution'] == 'uniform':
             self.variable_couples['param_A'] = np.random.uniform(low=self.configuration['param_A']['uniform']['low'],
                                                            high=self.configuration['param_A']['uniform']['high'], size=N)
+        elif self.configuration['param_A']['distribution'] == 'loguniform':
+            self.variable_couples['param_A'] = loguniform.rvs(self.configuration['param_A']['loguniform']['low'],
+                                                              self.configuration['param_A']['loguniform']['high'], size=N)
         else:
             raise InvalidDistribution('param_A')
 
@@ -121,8 +124,8 @@ class Simulation:
                                                     scale=self.configuration['param_B']['gamma']['b'], size=N)
 
         elif self.configuration['param_B']['distribution'] == 'loguniform':
-            self.variable_couples['param_B'] = loguniform.rvs(self.configuration['param_B']['uniform']['low'],
-                                                              self.configuration['param_B']['uniform']['high'], size=N)
+            self.variable_couples['param_B'] = loguniform.rvs(self.configuration['param_B']['loguniform']['low'],
+                                                              self.configuration['param_B']['loguniform']['high'], size=N)
         else:
             raise InvalidDistribution('param_B')
         
@@ -130,6 +133,9 @@ class Simulation:
         if self.configuration['sigma']['distribution'] == 'uniform':
             self.variable_couples['sigma'] = np.random.uniform(low=self.configuration['sigma']['uniform']['low'],
                                                                high=self.configuration['sigma']['uniform']['high'], size=N)
+        elif self.configuration['sigma']['distribution'] == 'loguniform':
+            self.variable_couples['sigma'] = loguniform.rvs(self.configuration['sigma']['loguniform']['low'],
+                                                              self.configuration['sigma']['loguniform']['high'], size=N)
         elif self.configuration['sigma']['distribution'] == 'gamma':
             self.variable_couples['sigma'] = gamma.rvs(a=self.configuration['sigma']['gamma']['a'],
                                                     scale=self.configuration['sigma']['gamma']['b'], size=N)
@@ -140,6 +146,9 @@ class Simulation:
         if self.configuration['param_C']['distribution'] == 'uniform':
             self.variable_couples['param_C'] = np.random.uniform(low=self.configuration['param_C']['uniform']['low'],
                                                                high=self.configuration['param_C']['uniform']['high'], size=N)
+        elif self.configuration['param_C']['distribution'] == 'loguniform':
+            self.variable_couples['param_C'] = loguniform.rvs(self.configuration['param_C']['loguniform']['low'],
+                                                              self.configuration['param_C']['loguniform']['high'], size=N)
         elif self.configuration['param_C']['distribution'] == 'gamma':
             self.variable_couples['param_C'] = gamma.rvs(a=self.configuration['param_C']['gamma']['a'],
                                                     scale=self.configuration['param_C']['gamma']['b'], size=N)
@@ -151,6 +160,9 @@ class Simulation:
         if self.configuration['gamma_shape']['distribution'] == 'uniform':
             self.variable_couples['gamma_shape'] = np.random.uniform(low=self.configuration['gamma_shape']['uniform']['low'],
                                                                high=self.configuration['gamma_shape']['uniform']['high'], size=N)
+        elif self.configuration['gamma_shape']['distribution'] == 'loguniform':
+            self.variable_couples['gamma_shape'] = loguniform.rvs(self.configuration['gamma_shape']['loguniform']['low'],
+                                                              self.configuration['gamma_shape']['loguniform']['high'], size=N)
         elif self.configuration['gamma_shape']['distribution'] == 'gamma':
             self.variable_couples['gamma_shape'] = gamma.rvs(a=self.configuration['gamma_shape']['gamma']['a'],
                                                     scale=self.configuration['gamma_shape']['gamma']['b'], size=N)

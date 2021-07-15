@@ -35,6 +35,7 @@ if __name__ == "__main__":
                    'max_time': 100,                                         # Maximum simulation days (day 0 included)
                    'N_simulations': 500,                                   # Total number of iteration in ABC 
                    'excess_outward_degree_distributions': 'NBinom',  # Secondary infections
+                   'manual_p0': False,
                    'tolerances': [[100],[25]],                  # Refined windows of tolerance [[day,day,day...],[tol,tol,tol...]]
                    'data_path': "..\Epidemic_forecasting_data\combined_database.txt",
                    'notes': ''}

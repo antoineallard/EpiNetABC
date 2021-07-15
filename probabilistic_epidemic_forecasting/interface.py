@@ -5,7 +5,7 @@ from tkinter import Tk, ttk, filedialog
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title('Simulation d\'epidemie')
+        self.title('Simulation d\'épidémie')
         self.geometry("500x700")
 
         self.degree_dist_var = tk.StringVar()
@@ -103,7 +103,7 @@ class App(tk.Tk):
         # Entry for param_A
         self.param_A_label = ttk.Label(self, textvariable=self.param_A, font=('TkDefaultFont', 9, 'bold'))
         self.param_A_label.grid(column=0, row=2, **padding)
-        self.param_A_type =  ttk.Combobox(self, value =('uniform','gamma','normal'), textvariable=self.param_A_type_var)
+        self.param_A_type =  ttk.Combobox(self, value =('uniform','gamma','normal','loguniform'), textvariable=self.param_A_type_var)
         self.param_A_type.bind("<<ComboboxSelected>>", self.fix_A_subparams)
         self.param_A_type.grid(column=1, row=2, **padding)
         self.param_A_low_label = ttk.Label(self, textvariable=self.param_A_low_label_var)
@@ -118,7 +118,7 @@ class App(tk.Tk):
         # Entry for param_B
         self.param_B_label = ttk.Label(self, textvariable=self.param_B,font=('TkDefaultFont', 9, 'bold'))
         self.param_B_label.grid(column=0, row=5, **padding)
-        self.param_B_type =  ttk.Combobox(self, value =('uniform','gamma','normal'), textvariable=self.param_B_type_var)
+        self.param_B_type =  ttk.Combobox(self, value =('uniform','gamma','normal','loguniform'), textvariable=self.param_B_type_var)
         self.param_B_type.bind("<<ComboboxSelected>>", self.fix_B_subparams)
         self.param_B_type.grid(column=1, row=5, **padding)
         self.param_B_low_label = ttk.Label(self, textvariable=self.param_B_low_label_var)
@@ -133,7 +133,7 @@ class App(tk.Tk):
         # Entry for param_C
         self.param_C_label = ttk.Label(self, textvariable=self.param_C,font=('TkDefaultFont', 9, 'bold'))
         self.param_C_label.grid(column=0, row=8, **padding)
-        self.param_C_type =  ttk.Combobox(self, value =('uniform','gamma','normal'), textvariable=self.param_C_type_var)
+        self.param_C_type =  ttk.Combobox(self, value =('uniform','gamma','normal','loguniform'), textvariable=self.param_C_type_var)
         self.param_C_type.bind("<<ComboboxSelected>>", self.fix_C_subparams)
         self.param_C_type.grid(column=1, row=8, **padding)
         self.param_C_low_label = ttk.Label(self, textvariable=self.param_C_low_label_var)
@@ -148,7 +148,7 @@ class App(tk.Tk):
         # Entry for sigma
         self.sigma_label = ttk.Label(self, textvariable=self.sigma,font=('TkDefaultFont', 9, 'bold'))
         self.sigma_label.grid(column=0, row=11, **padding)
-        self.sigma_type =  ttk.Combobox(self, value =('uniform','gamma','normal'), textvariable=self.sigma_type_var)
+        self.sigma_type =  ttk.Combobox(self, value =('uniform','gamma','normal','loguniform'), textvariable=self.sigma_type_var)
         self.sigma_type.bind("<<ComboboxSelected>>", self.fix_sigma_subparams)
         self.sigma_type.grid(column=1, row=11, **padding)
         self.sigma_low_label = ttk.Label(self, textvariable=self.sigma_low_label_var)
@@ -163,7 +163,7 @@ class App(tk.Tk):
         # Entry for gamma_shape
         self.gamma_shape_label = ttk.Label(self, textvariable=self.gamma_shape,font=('TkDefaultFont', 9, 'bold'))
         self.gamma_shape_label.grid(column=0, row=14, **padding)
-        self.gamma_shape_type =  ttk.Combobox(self, value =('uniform','gamma','normal'), textvariable=self.gamma_shape_type_var)
+        self.gamma_shape_type =  ttk.Combobox(self, value =('uniform','gamma','normal','loguniform'), textvariable=self.gamma_shape_type_var)
         self.gamma_shape_type.bind("<<ComboboxSelected>>", self.fix_gamma_subparams)
         self.gamma_shape_type.grid(column=1, row=14, **padding)
         self.gamma_shape_low_label = ttk.Label(self, textvariable=self.gamma_shape_low_label_var)
@@ -264,6 +264,7 @@ class App(tk.Tk):
                    'max_time': int(self.max_time_entry_var.get()),                   
                    'N_simulations': int(self.N_simulation_entry_var.get()),                
                    'excess_outward_degree_distributions': self.degree_dist_var.get(),  
+                   'manual_p0':False,
                    'tolerances' : [[int(i) for i in self.windows_entry_var.get().split(',')],
                                     [float(i) for i in self.tolerances_entry_var.get().split(',')]],
                    'data_path': self.path} 
@@ -334,6 +335,9 @@ class App(tk.Tk):
         if distr == 'uniform':
             self.param_A_low_label_var.set('low')
             self.param_A_high_label_var.set('high')
+        if distr == 'loguniform':
+            self.param_A_low_label_var.set('low')
+            self.param_A_high_label_var.set('high')
         if distr == 'gamma':
             self.param_A_low_label_var.set('a')
             self.param_A_high_label_var.set('b')
@@ -346,6 +350,9 @@ class App(tk.Tk):
         if distr == 'uniform':
             self.param_B_low_label_var.set('low')
             self.param_B_high_label_var.set('high')
+        if distr == 'loguniform':
+            self.param_B_low_label_var.set('low')
+            self.param_B_high_label_var.set('high')
         if distr == 'gamma':
             self.param_B_low_label_var.set('a')
             self.param_B_high_label_var.set('b')
@@ -355,6 +362,9 @@ class App(tk.Tk):
     
     def fix_C_subparams(self, event):
         distr = event.widget.get()
+        if distr == 'uniform':
+            self.param_C_low_label_var.set('low')
+            self.param_C_high_label_var.set('high')
         if distr == 'uniform':
             self.param_C_low_label_var.set('low')
             self.param_C_high_label_var.set('high')
@@ -370,6 +380,9 @@ class App(tk.Tk):
         if distr == 'uniform':
             self.sigma_low_label_var.set('low')
             self.sigma_high_label_var.set('high')
+        if distr == 'loguniform':
+            self.sigma_low_label_var.set('low')
+            self.sigma_high_label_var.set('high')
         if distr == 'gamma':
             self.sigma_low_label_var.set('a')
             self.sigma_high_label_var.set('b')
@@ -380,6 +393,9 @@ class App(tk.Tk):
     def fix_gamma_subparams(self, event):
         distr = event.widget.get()
         if distr == 'uniform':
+            self.gamma_shape_low_label_var.set('low')
+            self.gamma_shape_high_label_var.set('high')
+        if distr == 'loguniform':
             self.gamma_shape_low_label_var.set('low')
             self.gamma_shape_high_label_var.set('high')
         if distr == 'gamma':
