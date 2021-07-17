@@ -53,6 +53,8 @@ class Simulation:
         self.p0 = config_dict['manual_p0']
         if self.degree_dist == 'NBinom':
             self.EDD_obj = EDD.NBinom(manual_p0=self.p0)
+        if self.degree_dist == 'Binom':
+            self.EDD_obj = EDD.Binom(manual_p0=self.p0)
         if self.degree_dist == 'ShiftedPowExpcut':
             self.EDD_obj = EDD.ShiftedPowExpcut(manual_p0=self.p0)
         if self.degree_dist == 'Poisson':
@@ -126,6 +128,8 @@ class Simulation:
         elif self.configuration['param_B']['distribution'] == 'loguniform':
             self.variable_couples['param_B'] = loguniform.rvs(self.configuration['param_B']['loguniform']['low'],
                                                               self.configuration['param_B']['loguniform']['high'], size=N)
+        elif self.degree_dist == 'Binom':
+            self.variable_couples['param_B'] = np.around(self.variable_couples['param_B'])
         else:
             raise InvalidDistribution('param_B')
         

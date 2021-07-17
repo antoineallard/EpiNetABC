@@ -6,15 +6,15 @@ if __name__ == "__main__":
                                                            # high R0 increases dramatically simulation time
                           # Change the parameters corresponding to the chosen distribution
                           'uniform': {'low': 1,
-                                      'high': 3.},
+                                      'high': 2.},
                           'gamma': {'a': 1.5,              # a is corresponding to shape and b is scale, see
                                     'b': 1.},              # https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.gamma.html for mode details
                           'normal': {'mean': 1.5,
                                      'std': 0.5}},
 
                    'param_B': {'distribution': 'uniform',              # dispersion k (NBinom) or tau (PowExpCut)
-                         'uniform': {'low': 0.0001,
-                                     'high': 0.5},
+                         'uniform': {'low': 2.5,
+                                     'high': 3},
                          'normal': {'mean': 0.1,
                                      'std': 0.2}},
 
@@ -34,7 +34,7 @@ if __name__ == "__main__":
                    'max_cases': 1e4,                                        # Maximum cases before the simulation is stopped
                    'max_time': 100,                                         # Maximum simulation days (day 0 included)
                    'N_simulations': 500,                                   # Total number of iteration in ABC 
-                   'excess_outward_degree_distributions': 'NBinom',  # Secondary infections
+                   'excess_outward_degree_distributions': 'Binom',  # Secondary infections
                    'manual_p0': False,
                    'tolerances': [[100],[25]],                  # Refined windows of tolerance [[day,day,day...],[tol,tol,tol...]]
                    'data_path': "..\Epidemic_forecasting_data\combined_database.txt",
