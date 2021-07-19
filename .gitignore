@@ -3,4 +3,8 @@
 .ipynb_checkpoints/
 *.ipynb
 **/__pycache__
+test40.txt
+text50.txt
 test60.txt
+
+run_simulations_NBinom.py
