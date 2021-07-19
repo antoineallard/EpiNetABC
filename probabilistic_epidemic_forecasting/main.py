@@ -29,8 +29,8 @@ class Simulation:
     Main class of the project used to compute the ABC, the small comp sized distribution, the standard epidemic size projection
     and produce figures to illustrates the results.
     '''
-    
-    
+
+
     # ============================================ #
     #       Initialization of parameters           #
     # ============================================ #
@@ -48,7 +48,7 @@ class Simulation:
         self.configuration = config_dict                                                # Rest of dictionnary for param distributions
         self.data_path = config_dict['data_path']
         self.real_epicurve = get_epicurve(pd.read_csv(self.data_path))
-        
+
         #EDD_obj : Excess Degree Distribution object
         self.p0 = config_dict['manual_p0']
         if self.degree_dist == 'NBinom':
@@ -66,21 +66,21 @@ class Simulation:
         self.n_params = self.EDD_obj.num_param
         self.draw_variables()
 
-        self.refined_results_path = None 
+        self.refined_results_path = None
         self.simulation_array = None
-        self.post_config_array = None 
-        self.projection_array = None 
+        self.post_config_array = None
+        self.projection_array = None
         self.set_path()
         self.temporary_data_array = None
         self.dataframe = None
-        
-        
-        
+
+
+
         self.create_folder()
         self.save_dict(config_dict)
 
     def set_path(self):
-        self.path = "../Epidemic_forecasting_data/simulation_{}".format(str(datetime.datetime.now())[0:19].replace(":", "_"))
+        self.path = "../Epidemic_forecasting_data/simulation_{}".format(str(datetime.datetime.now())[0:19].replace(":", "_").replace(' ', '-'))
         self.configuration['path']= self.path
 
     def create_folder(self):
@@ -132,7 +132,7 @@ class Simulation:
             self.variable_couples['param_B'] = np.around(self.variable_couples['param_B'])
         else:
             raise InvalidDistribution('param_B')
-        
+
         #sigma
         if self.configuration['sigma']['distribution'] == 'uniform':
             self.variable_couples['sigma'] = np.random.uniform(low=self.configuration['sigma']['uniform']['low'],
@@ -146,7 +146,7 @@ class Simulation:
         elif self.configuration['sigma']['distribution'] == 'normal':
             self.variable_couples['sigma'] = np.abs(norm.rvs(loc=self.configuration['sigma']['normal']['mean'],
                                                     scale=self.configuration['sigma']['normal']['std'], size=N))
-        #Param_C                                                    
+        #Param_C
         if self.configuration['param_C']['distribution'] == 'uniform':
             self.variable_couples['param_C'] = np.random.uniform(low=self.configuration['param_C']['uniform']['low'],
                                                                high=self.configuration['param_C']['uniform']['high'], size=N)
@@ -183,31 +183,31 @@ class Simulation:
         self.temporary_data_array = np.zeros((10000, self.max_time+self.n_params), dtype=np.float32)  # create temporary array for result storing
         i = 0
         for simulation in tqdm(range(self.n_simulation), colour='red'):
-            
+
             # Initialize each parameters
             params = [self.variable_couples['param_A'][i],self.variable_couples['param_B'][i],self.variable_couples['param_C'][i],
                         self.variable_couples['sigma'][i],self.variable_couples['gamma_shape'][i]]
             self.EDD_obj.set_params(params)
-            
-            
-            
+
+
+
 
             # Initialize variables holding number of new cases and lists of infected times (total and new)
             new_cases = self.seed
             new_wave_times = [0] * self.seed
-            all_infected_times = new_wave_times 
+            all_infected_times = new_wave_times
 
             #Loop until we reached either 0 new cases or maximum cases
             while 0 < new_cases and len(all_infected_times) < self.max_cases:
-                
-                #Secondary cases from EDD
-                secondary = self.EDD_obj.draw_random(new_cases) 
 
-                # Initialize lists of transmitters times and transmitted times i.e the times (in days) at which each transmitters were infected relative to 
+                #Secondary cases from EDD
+                secondary = self.EDD_obj.draw_random(new_cases)
+
+                # Initialize lists of transmitters times and transmitted times i.e the times (in days) at which each transmitters were infected relative to
                 # the begginning of the epidemic and the times (in days) at which each new infected were infected relative to their infectors
                 rate = self.EDD_obj.gamma_shape / self.EDD_obj.sigma
-                transmitted_times = gamma.rvs(a=self.EDD_obj.gamma_shape, scale=1 / rate, size=np.sum(secondary)) 
-                transmitters_times = [] 
+                transmitted_times = gamma.rvs(a=self.EDD_obj.gamma_shape, scale=1 / rate, size=np.sum(secondary))
+                transmitters_times = []
                 for j, nb_receiver in enumerate(secondary):
                     transmitters_times += [new_wave_times[j]]*nb_receiver
                 absolute_transmitted_times = np.array(transmitted_times)+np.array(transmitters_times)
@@ -217,7 +217,7 @@ class Simulation:
                 new_cases = len(new_wave_times) #Why the -1 (investigation needed)
 
                 #Finally add new generation to the total number of cases and start over
-                all_infected_times += new_wave_times 
+                all_infected_times += new_wave_times
 
             histogram, bin_edges = np.histogram(all_infected_times, bins=np.arange(self.max_time + 1)) #Histogramme des temps d'infection
             epicurve = list(np.cumsum(histogram))
@@ -234,7 +234,7 @@ class Simulation:
 
                 i = -1
             i += 1
-        
+
         self.compute_and_save_within_range_simulations()
         self.save_and_reset_temporary_array()
         header = self.param_names + ['T' + str(i) for i in range(1, self.max_time + 1)]
@@ -303,7 +303,7 @@ class Simulation:
 
         Params: dataframe: A panda dataframe containing the epidemic succesful simulations, degree_distr(str): Poisson, NBinom etc.
 
-        Returns: The dataframe with added column 
+        Returns: The dataframe with added column
         '''
         final_size_estimations = []
         for row in self.dataframe.itertuples():
@@ -311,7 +311,7 @@ class Simulation:
             for i in range(self.n_params):
                 params.append(row[i+1])
             self.EDD_obj.set_params(params, simulation=False)
-            final_size = self.EDD_obj.calculate_final_size() 
+            final_size = self.EDD_obj.calculate_final_size()
             final_size_estimations.append(final_size)
         return final_size_estimations
 
@@ -320,7 +320,7 @@ class Simulation:
     # ============================================ #
 
 
-        
+
     def refine_tolerance(self):
         '''
         Redefines windows of tolerance for the simulation and writes a new .txt containing only refined succesful simulations
@@ -330,7 +330,7 @@ class Simulation:
         self.refined_dataframe.to_csv(self.refined_results_path)
 
 
-    
+
     def multiple_symmetric_selector(self, path):
         '''
         Selects succesful simulations according to new windows of tolerance
@@ -360,7 +360,7 @@ class Simulation:
         '''
         Creates a boolean vector in which True corresponds to accepted simulations and false corresponds to rejected simulations
 
-        Params: simulation_array: simulation array without parameters, eval(list): evaluations e.g [[30],[15]] meaning one evaluation at day 30 with 15% relative tolerance, 
+        Params: simulation_array: simulation array without parameters, eval(list): evaluations e.g [[30],[15]] meaning one evaluation at day 30 with 15% relative tolerance,
                 real_epicurve= real data epicurve array
 
         Return: List of boolean
@@ -382,7 +382,7 @@ class Simulation:
                 selection_vector = np.append(selection_vector, False)
         if any(selection_vector):
             return selection_vector
-        else: 
+        else:
             tqdm.write('No simulation accepted')
             sys.exit()
 
@@ -429,7 +429,7 @@ class Simulation:
         Compile and draw small component using pyplot
 
         Params: s_max: maximum comp size evaluated (int), color(str): color of the drawn small comp distr,
-                
+
 
         Returns: Array containing distribution of probabilities of sizes of small-sized comp
         '''
@@ -448,7 +448,7 @@ class Simulation:
                 label = 'simulated small comp size'
             #plot of each curves
             ax.semilogy(x_data, distribution_array[simul, :], alpha=0.15, color=color, label=label)
-        
+
         #compute mean of infered parameters
         mean_distribution = np.mean(distribution_array, axis=0)
 
@@ -463,14 +463,14 @@ class Simulation:
         #plot of mean curves
         ax.semilogy(x_data, mean_distribution, color='black', label=label)
 
-            
+
         if x_max == None:
             x_limit = s_max
         else:
             x_limit = x_max
         percentile_and_mean_to_save = np.zeros((6, s_max-1))
 
-        
+
         for index, perc in enumerate([ 25, 50, 75, 97.5, 2.5]):
             percentile_curve = np.percentile(distribution_array, q=perc, axis=0)
             percentile_and_mean_to_save[index, :] = percentile_curve
