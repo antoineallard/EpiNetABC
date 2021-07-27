@@ -606,8 +606,7 @@ class ShiftedPowerLaw(object):
         '''
         Draws time of infection for next wave of size wave_size from self.distribution
         '''
-        drawn = sp.stats.nbinom.rvs(n=0.5, p=1/self.tau, size=size)
-        #drawn = (np.around(sp.stats.powerlaw.rvs(self.tau, size=size))).astype(int)
+        drawn = sp.stats.zipf.rvs(a=self.tau, loc=-1, size=size)
         return drawn
 
     def small_comp_dist(self, s_max):

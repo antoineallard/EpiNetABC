@@ -93,7 +93,7 @@ class Simulation:
             pickle.dump(self.configuration, handle, protocol=pickle.HIGHEST_PROTOCOL)
 
     # ================================ #
-    # Approximate Bayesian computation #
+    # Approximate Bayesian Computation #
     # ================================ #
 
     def draw_variables(self, N=10000):
@@ -442,7 +442,6 @@ class Simulation:
         pbar2 = tqdm(total=len(self.post_config_array),colour='red')
         for simul, param in enumerate(self.post_config_array):
             pbar2.update()
-
             #compute small comp distribution
             self.EDD_obj.set_params(param, simulation=False)
             distribution_array[simul, :] = self.EDD_obj.small_comp_dist(s_max)
