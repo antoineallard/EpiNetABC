@@ -483,6 +483,8 @@ class Binom(object):
         if k <= 0:
             raise(ParameterError)
         self.k = k
+        if self.R0/self.k > 1:
+            raise(ParameterError)
         self.params_values[1] = k
 
     def set_sigma(self, sig):
@@ -572,7 +574,7 @@ class ShiftedPowerLaw(object):
             self.p0 = 1
     
     def set_param_A(self, tau):
-        if tau <= 0:
+        if tau < 2:
             raise(ParameterError)
         self.params_values[0] = tau
         self.tau = float(tau)
