@@ -516,7 +516,7 @@ class Binom(object):
         Computes analytically the small components distribution
         '''
         #eta_s = pgf.get_component_size_dist( mo.NegativeBinomial(self.R0, self.k,self.p0), 4096) #J-G version
-        if s_max*self.k < 100:
+        if s_max*self.k < 150:
             distribution = [self.p0] 
             for s in range(2,s_max):
                 frac_1 = self.R0/fct.fast_factorial(s-1)
@@ -618,16 +618,9 @@ class ShiftedPowerLaw(object):
             # eta_s2 = pgf.get_component_size_dist( mo.ShiftedPowerLawCutoff(self.tau, self.kappa,self.p0), 4096) #J-G. version
             eta_s = get_component_size_dist(self, 4096) # Numerical version (faster for s>45)
         if s_max < 46: 
-            eta_2 = pgf.get_component_size_dist( mo.ShiftedPowerLaw(self.tau,self.p0), 4096)[:s_max]
-            eta_3 = get_component_size_dist(self)[:s_max]
+            #eta_2 = pgf.get_component_size_dist( mo.ShiftedPowerLaw(self.tau,self.p0), 4096)[:s_max]
+            #eta_3 = get_component_size_dist(self)[:s_max]
             eta_s = self.compute_analytical_distribution(s_max) #Analytical version 
-            plt.semilogy(eta_2, label='jg')
-            plt.semilogy(eta_3, label='num')
-            plt.semilogy(eta_s, label= 'analy')
-            plt.legend()
-            plt.title(f'tau={self.tau} et p0={self.p0}')
-            plt.show()
-        
         return eta_s[1:s_max] 
 
 

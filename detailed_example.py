@@ -5,8 +5,8 @@ if __name__ == "__main__":
     config_dict = {'param_A': {'distribution': 'uniform',  # mean R0 (NBinom) or kapppa (PowExpCut)
                                                            # high R0 increases dramatically simulation time
                           # Change the parameters corresponding to the chosen distribution
-                          'uniform': {'low': 2.5,
-                                      'high': 5.},
+                          'uniform': {'low': 1,
+                                      'high': 2},
                           'gamma': {'a': 1.5,              # a is corresponding to shape and b is scale, see
                                     'b': 1.},              # https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.gamma.html for mode details
                           'normal': {'mean': 1.5,
@@ -34,9 +34,9 @@ if __name__ == "__main__":
                    'max_cases': 1e4,                                        # Maximum cases before the simulation is stopped
                    'max_time': 100,                                         # Maximum simulation days (day 0 included)
                    'N_simulations': 500,                                   # Total number of iteration in ABC 
-                   'excess_outward_degree_distributions': 'ShiftedPowerLaw',  # Secondary infections
+                   'excess_outward_degree_distributions': 'Binom',  # Secondary infections
                    'manual_p0': False,
-                   'tolerances': [[100],[100]],                  # Refined windows of tolerance [[day,day,day...],[tol,tol,tol...]]
+                   'tolerances': [[100],[50]],                  # Refined windows of tolerance [[day,day,day...],[tol,tol,tol...]]
                    'data_path': "..\Epidemic_forecasting_data\combined_database.txt",
                    'notes': ''}
 
@@ -47,5 +47,5 @@ if __name__ == "__main__":
     simulation_example.refine_tolerance() 
     simulation_example.generate_prior_posterior_parameter_distributions_figure()
     simulation_example.generate_ABC_figure()
-    simulation_example.compute_and_draw_small_size_components_distributions(color='orange', s_max=40)
+    simulation_example.compute_and_draw_small_size_components_distributions(color='orange', s_max=30)
     
