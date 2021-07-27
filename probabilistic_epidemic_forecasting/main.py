@@ -176,6 +176,7 @@ class Simulation:
             self.variable_couples['gamma_shape'] = np.abs(norm.rvs(loc=self.configuration['gamma_shape']['normal']['mean'],
                                                     scale=self.configuration['gamma_shape']['normal']['std'], size=N))
 
+
     def run_simulations(self):
         '''
         Computes the ABC according to parameters given by the input dictionnary
@@ -208,7 +209,6 @@ class Simulation:
                 # Initialize lists of transmitters times and transmitted times i.e the times (in days) at which each transmitters were infected relative to
                 # the begginning of the epidemic and the times (in days) at which each new infected were infected relative to their infectors
                 rate = self.EDD_obj.gamma_shape / self.EDD_obj.sigma
-                print(self.EDD_obj.gamma_shape, 1 / rate, np.sum(secondary))
                 transmitted_times = gamma.rvs(a=self.EDD_obj.gamma_shape, scale=1 / rate, size=np.sum(secondary))
                 transmitters_times = []
                 for j, nb_receiver in enumerate(secondary):

@@ -7,9 +7,11 @@ import mpmath as mpm
 import matplotlib.pyplot as plt
 import time
 import pickle
-
 from tqdm.std import tqdm
 
+
+from . import models as mo
+from . import pgf_solvers as pgf
 from . import other_functions as fct
 from .Tools import FunctionBookshelf as fbs
 from .Tools import NetworkToolKit as ntk
@@ -28,6 +30,7 @@ class NBinom(object):
         self.num_param = 4  # number of parameters
         self.k = None
         self.R0 = None
+        self.manual_p0 = manual_p0
         self.p0 = None
         if manual_p0:
             self.p0 = manual_p0
@@ -38,7 +41,7 @@ class NBinom(object):
         self.set_param_A(params[0])
         self.set_param_B(params[1])
         self.set_param_C(params[2])
-        if self.p0 is None:
+        if not self.manual_p0:
             self.set_p0()
         if simulation:
             self.set_sigma(params[3])
@@ -134,6 +137,7 @@ class ShiftedPowExpcut(object):
         self.num_param = 4  # number of parameters
         self.kappa = None
         self.tau = None
+        self.manual_p0 = manual_p0
         self.p0 = None
         if manual_p0:
             self.p0 = manual_p0
@@ -147,7 +151,7 @@ class ShiftedPowExpcut(object):
         if simulation:
             self.set_sigma(params[3])
             self.set_gamma_shape(params[4])
-        if self.p0 is None:
+        if not self.manual_p0:
             self.set_p0()
 
     def set_p0(self):
@@ -272,6 +276,7 @@ class Poisson(object):
         self.num_param = 3  # number of parameters
         self.z = None
         self.p0 = None
+        self.manual_p0 = manual_p0
         if manual_p0:
             self.p0 = manual_p0
         self.sigma = None
@@ -281,7 +286,7 @@ class Poisson(object):
         self.set_param_A(params[0])
         self.set_param_B(params[1])
         self.set_param_C(params[2])
-        if self.p0 is None:
+        if not self.manual_p0:
             self.set_p0()
         if simulation:
             self.set_sigma(params[3])
@@ -354,6 +359,7 @@ class Exponential(object):
         self.num_param = 3  # number of parameters
         self.kappa = None
         self.p0 = None
+        self.manual_p0 = manual_p0
         if manual_p0:
             self.p0 = manual_p0
         self.sigma = None
@@ -363,7 +369,7 @@ class Exponential(object):
         self.set_param_A(params[0])
         self.set_param_B(params[1])
         self.set_param_C(params[2])
-        if self.p0 is None:
+        if not self.manual_p0:
             self.set_p0()
         if simulation:
             self.set_sigma(params[3])
@@ -542,6 +548,7 @@ class ShiftedPowerLaw(object):
         self.num_param = 3  # number of parameters
         self.tau = None
         self.p0 = None
+        self.manual_p0 = manual_p0
         if manual_p0:
             self.p0 = manual_p0
         self.sigma = None
@@ -554,11 +561,11 @@ class ShiftedPowerLaw(object):
         if simulation:
             self.set_sigma(params[3])
             self.set_gamma_shape(params[4])
-        if self.p0 is None:
+        if not self.manual_p0:
             self.set_p0()
 
     def set_p0(self):
-        self.p0 = spec.zeta(self.tau+1)*(spec.zeta(self.tau)-spec.zeta(self.tau-1))*(1/(spec.zeta(self.tau))**2) + 1
+        self.p0 = 1 + spec.zeta(self.tau+1)*(spec.zeta(self.tau)-spec.zeta(self.tau-1))*(1/(spec.zeta(self.tau))**2) 
         if self.p0 < 0:
             self.p0 = 0
         if self.p0 > 1:
@@ -568,7 +575,7 @@ class ShiftedPowerLaw(object):
         if tau <= 0:
             raise(ParameterError)
         self.params_values[0] = tau
-        self.tau = tau
+        self.tau = float(tau)
     
     def set_param_B(self, tau):
         pass
@@ -592,13 +599,14 @@ class ShiftedPowerLaw(object):
     
     def G0(self, x, fft=False):
         polylog_tau_p1 = np.frompyfunc(lambda z: mpm.fp.polylog(self.tau + 1, z), 1, 1)
-        return self.p0 + (1-self.p0) + (1-self.p0)*(polylog_tau_p1(x)-spec.zeta(self.tau+1))/(spec.zeta(self.tau+1))
+        return self.p0 + (1-self.p0)*(polylog_tau_p1(x))/(spec.zeta(self.tau+1))
     
         
     def draw_random(self, size):
         '''
         Draws time of infection for next wave of size wave_size from self.distribution
         '''
+        drawn = sp.stats.nbinom.rvs(n=0.5, p=1/self.tau, size=size)
         #drawn = (np.around(sp.stats.powerlaw.rvs(self.tau, size=size))).astype(int)
         return drawn
 
@@ -610,7 +618,15 @@ class ShiftedPowerLaw(object):
             # eta_s2 = pgf.get_component_size_dist( mo.ShiftedPowerLawCutoff(self.tau, self.kappa,self.p0), 4096) #J-G. version
             eta_s = get_component_size_dist(self, 4096) # Numerical version (faster for s>45)
         if s_max < 46: 
+            eta_2 = pgf.get_component_size_dist( mo.ShiftedPowerLaw(self.tau,self.p0), 4096)[:s_max]
+            eta_3 = get_component_size_dist(self)[:s_max]
             eta_s = self.compute_analytical_distribution(s_max) #Analytical version 
+            plt.semilogy(eta_2, label='jg')
+            plt.semilogy(eta_3, label='num')
+            plt.semilogy(eta_s, label= 'analy')
+            plt.legend()
+            plt.title(f'tau={self.tau} et p0={self.p0}')
+            plt.show()
         
         return eta_s[1:s_max] 
 
@@ -658,7 +674,7 @@ def get_component_size_dist(model, resolution=4096):
     """Solve for the distribution of component sizes using FFTs."""
 
     # Sample of the unit circle
-    z = np.exp(2 * np.pi * complex(0, 1) * np.arange(resolution) / resolution)
+    z = np.exp(2j * np.pi  * np.arange(resolution) / resolution)
 
     # Compute the (evaluated) Kn PGF.
     A_n = get_An(z, model)
@@ -681,7 +697,7 @@ def get_An(x, model):
     new_An = np.zeros(len(x))
     while True:
         new_An = x * model.G1(An, fft=True)
-        if not np.allclose(An.astype(complex), new_An.astype(complex), atol=1e-10):
+        if not np.allclose(An.astype(complex), new_An.astype(complex), atol=1e-8):
             An = new_An.copy()
         else:
             break
