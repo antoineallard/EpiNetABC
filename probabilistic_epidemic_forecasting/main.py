@@ -57,6 +57,8 @@ class Simulation:
             self.EDD_obj = EDD.Binom(manual_p0=self.p0)
         if self.degree_dist == 'ShiftedPowExpcut':
             self.EDD_obj = EDD.ShiftedPowExpcut(manual_p0=self.p0)
+        if self.degree_dist == 'ShiftedPowerLaw':
+            self.EDD_obj = EDD.ShiftedPowerLaw(manual_p0=self.p0)
         if self.degree_dist == 'Poisson':
             self.EDD_obj = EDD.Poisson(manual_p0=self.p0)
         if self.degree_dist == 'Exponential':
@@ -206,6 +208,7 @@ class Simulation:
                 # Initialize lists of transmitters times and transmitted times i.e the times (in days) at which each transmitters were infected relative to
                 # the begginning of the epidemic and the times (in days) at which each new infected were infected relative to their infectors
                 rate = self.EDD_obj.gamma_shape / self.EDD_obj.sigma
+                print(self.EDD_obj.gamma_shape, 1 / rate, np.sum(secondary))
                 transmitted_times = gamma.rvs(a=self.EDD_obj.gamma_shape, scale=1 / rate, size=np.sum(secondary))
                 transmitters_times = []
                 for j, nb_receiver in enumerate(secondary):

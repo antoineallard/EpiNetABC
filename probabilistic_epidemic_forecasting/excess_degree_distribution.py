@@ -532,6 +532,121 @@ class Binom(object):
 
 #===================================================================//=============================================================================#
 
+class ShiftedPowerLaw(object):
+    """Shifted PowExpcut model."""
+    def __init__(self, manual_p0=False):
+
+        self.params = [r'$\tau$', r'$\sigma$', r'$\gamma_{shape}$']
+        self.label = [r'$\tilde{\tau}$=']
+        self.params_values = [None,None,None]
+        self.num_param = 3  # number of parameters
+        self.tau = None
+        self.p0 = None
+        if manual_p0:
+            self.p0 = manual_p0
+        self.sigma = None
+        self.gamma_shape = None
+        
+    def set_params(self, params, simulation=True):
+        self.set_param_A(params[0])
+        self.set_param_B(params[1])
+        self.set_param_C(params[2])
+        if simulation:
+            self.set_sigma(params[3])
+            self.set_gamma_shape(params[4])
+        if self.p0 is None:
+            self.set_p0()
+
+    def set_p0(self):
+        self.p0 = spec.zeta(self.tau+1)*(spec.zeta(self.tau)-spec.zeta(self.tau-1))*(1/(spec.zeta(self.tau))**2) + 1
+        if self.p0 < 0:
+            self.p0 = 0
+        if self.p0 > 1:
+            self.p0 = 1
+    
+    def set_param_A(self, tau):
+        if tau <= 0:
+            raise(ParameterError)
+        self.params_values[0] = tau
+        self.tau = tau
+    
+    def set_param_B(self, tau):
+        pass
+
+    def set_sigma(self, sig):
+        self.sigma = sig
+        self.params_values[1] = sig
+
+    def set_gamma_shape(self, gamma):
+        self.gamma_shape = gamma
+        self.params_values[2] = gamma
+
+    def set_param_C(self, alph):
+        pass
+
+    
+    def G1(self, x, fft=False):
+        polylog_tau = np.frompyfunc(lambda z: mpm.fp.polylog(self.tau, z), 1, 1)
+        return polylog_tau(x) / (spec.zeta(self.tau) * x)
+        
+    
+    def G0(self, x, fft=False):
+        polylog_tau_p1 = np.frompyfunc(lambda z: mpm.fp.polylog(self.tau + 1, z), 1, 1)
+        return self.p0 + (1-self.p0) + (1-self.p0)*(polylog_tau_p1(x)-spec.zeta(self.tau+1))/(spec.zeta(self.tau+1))
+    
+        
+    def draw_random(self, size):
+        '''
+        Draws time of infection for next wave of size wave_size from self.distribution
+        '''
+        #drawn = (np.around(sp.stats.powerlaw.rvs(self.tau, size=size))).astype(int)
+        return drawn
+
+    def small_comp_dist(self, s_max):
+        '''
+        Computes analytically the small components distribution
+        '''
+        if s_max > 45:
+            # eta_s2 = pgf.get_component_size_dist( mo.ShiftedPowerLawCutoff(self.tau, self.kappa,self.p0), 4096) #J-G. version
+            eta_s = get_component_size_dist(self, 4096) # Numerical version (faster for s>45)
+        if s_max < 46: 
+            eta_s = self.compute_analytical_distribution(s_max) #Analytical version 
+        
+        return eta_s[1:s_max] 
+
+
+    def calculate_final_size(self):
+        '''
+        Computes final size projection with standard network models
+        '''
+        u = fct.relaxation_method(self.G1, 0.634)
+        R_infinity = 1 - self.G0(u)
+        return R_infinity
+
+    
+
+    def compute_analytical_distribution(self, s_max):
+        '''
+        Compute small composants size distribution analytically
+        Params: s_max: maximum comp size evaluated (int) 
+        Returns: Array containing distribution of probabilities of sizes of small-sized comp
+        '''
+        distribution = [0,self.p0] 
+        for s in range(2,s_max):
+            frac1 = (spec.zeta(self.tau-1)-spec.zeta(self.tau))/(spec.zeta(self.tau))**(s+1)
+            frac2 = 1/(s-1)
+            if s==2:
+                distribution.append(frac1*frac2)
+            else:
+                frac4 = 0
+                for m in range(1,s-1): # de 1 à s-2
+                    partition = np.array(PARTITION_TABLE[s,m])
+                    frac5 = fct.fast_frac5(partition, self.tau)
+                    frac4 += frac5 * spec.binom(s, m)    
+                prob = frac1*frac2*frac4
+                distribution.append(prob)
+        return distribution
+
 
 # ============================================================================ #
 #                             Common functions                                 #
