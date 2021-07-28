@@ -48,6 +48,10 @@ class Simulation:
         self.configuration = config_dict                                                # Rest of dictionnary for param distributions
         self.data_path = config_dict['data_path']
         self.real_epicurve = get_epicurve(pd.read_csv(self.data_path))
+        self.folder = config_dict['folder_path']
+        self.folder_name = "/" + config_dict['folder_name']
+        if self.folder_name is None:
+            self.folder = "/simulation_{}".format(str(datetime.datetime.now())[0:19].replace(":", "_").replace(' ', '-'))
 
         #EDD_obj : Excess Degree Distribution object
         self.p0 = config_dict['manual_p0']
@@ -82,7 +86,10 @@ class Simulation:
         self.save_dict(config_dict)
 
     def set_path(self):
-        self.path = "../Epidemic_forecasting_data/simulation_{}".format(str(datetime.datetime.now())[0:19].replace(":", "_").replace(' ', '-'))
+        if self.folder is not None:
+            self.path = self.folder + self.folder_name
+        else:
+            self.path = "../Epidemic_forecasting_data" + self.folder_name
         self.configuration['path']= self.path
 
     def create_folder(self):
@@ -298,6 +305,7 @@ class Simulation:
         Adds network style computed projections of epidemic final size to the dataframe (extra column)
         '''
         final_size_estimations = self.simulate_epidemic_size()
+        self.S = final_size_estimations
         self.dataframe.insert(self.dataframe.shape[1], 'Undirected_final_size_estimation', final_size_estimations)
 
     def simulate_epidemic_size(self):
@@ -416,10 +424,10 @@ class Simulation:
     #        Small components distribution         #
     # ============================================ #
 
-    def compute_and_draw_small_size_components_distributions(self, color, s_max, a=0.05, fig_name='small_comp_distr', x_max=None):
+    def compute_and_draw_small_size_components_distributions(self, color, s_max, fig_name='small_comp_distr', x_max=None, mean=False):
         tqdm.write('Computing small components distribution...')
         self.reset_and_load_results_arrays()
-        perc = self.compile_and_draw_small_component_distr(s_max=s_max, color=color, x_max=x_max)
+        perc = self.compile_and_draw_small_component_distr(s_max=s_max, color=color, x_max=x_max, mean=mean)
         saving_path = self.path + '/undirected_' + fig_name
         plt.title('Degree distribution : {}'.format(self.degree_dist))
 
@@ -427,7 +435,7 @@ class Simulation:
                    header='ComponentSize     2.5     25     50     75     97.5    mean', delimiter='    ')
         plt.savefig(saving_path + '.png', dpi=600)
 
-    def compile_and_draw_small_component_distr(self, s_max, color, x_max=None, undirected=True):
+    def compile_and_draw_small_component_distr(self, s_max, color, x_max=None, mean=False):
         '''
         Compile and draw small component using pyplot
 
@@ -444,7 +452,10 @@ class Simulation:
             pbar2.update()
             #compute small comp distribution
             self.EDD_obj.set_params(param, simulation=False)
-            distribution_array[simul, :] = self.EDD_obj.small_comp_dist(s_max)
+            if mean:
+                distribution_array[simul, :] = np.array(self.EDD_obj.small_comp_dist(s_max))/(1-self.S[simul])
+            else:
+                distribution_array[simul, :] = self.EDD_obj.small_comp_dist(s_max)
             label = None
             if simul == 1:
                 label = 'simulated small comp size'

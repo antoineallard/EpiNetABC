@@ -34,10 +34,12 @@ if __name__ == "__main__":
                    'max_cases': 1e4,                                        # Maximum cases before the simulation is stopped
                    'max_time': 100,                                         # Maximum simulation days (day 0 included)
                    'N_simulations': 500,                                   # Total number of iteration in ABC 
-                   'excess_outward_degree_distributions': 'ShiftedPowerLaw',  # Secondary infections
+                   'excess_outward_degree_distributions': 'NBinom',  # Secondary infections
                    'manual_p0': False,
                    'tolerances': [[100],[100]],                  # Refined windows of tolerance [[day,day,day...],[tol,tol,tol...]]
                    'data_path': "..\Epidemic_forecasting_data\combined_database.txt",
+                   'folder_path': None,
+                   'folder_name': 'nom_du_dossier_360_quickscope',
                    'notes': ''}
 
     simulation_example = Simulation(config_dict)
@@ -47,5 +49,5 @@ if __name__ == "__main__":
     simulation_example.refine_tolerance() 
     simulation_example.generate_prior_posterior_parameter_distributions_figure()
     simulation_example.generate_ABC_figure()
-    simulation_example.compute_and_draw_small_size_components_distributions(color='orange', s_max=30)
+    simulation_example.compute_and_draw_small_size_components_distributions(color='orange', s_max=30, mean=False)
     
