@@ -107,9 +107,10 @@ class NBinom(object):
                 frac_1 = (1 - self.p0) / fct.fast_factorial(s - 1)
                 frac_2 = (1 - self.k) / ((self.k / (self.R0 + self.k)) ** (self.k - 1) - 1)
                 frac_3 = sp.special.gamma(s * self.k + s - 2)/sp.special.gamma(s * self.k)
-                frac_4 = (self.R0 / self.k) ** (s - 1)
+                frac_4 = (self.R0 / self.k) ** (s/2 )
+                frac_45 = (self.R0 / self.k) ** (s/2 - 1)
                 frac_5 = (1 + self.R0 / self.k) ** (-s * self.k - s + 2)
-                distribution.append(frac_1 * frac_2 * frac_3 * frac_4 * frac_5)
+                distribution.append(frac_1 * frac_2 * frac_3 * frac_4 * frac_5 * frac_45)
         else:
             distribution = get_component_size_dist(self)[1:s_max]
         return distribution

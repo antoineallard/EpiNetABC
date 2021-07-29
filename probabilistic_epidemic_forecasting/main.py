@@ -49,9 +49,11 @@ class Simulation:
         self.data_path = config_dict['data_path']
         self.real_epicurve = get_epicurve(pd.read_csv(self.data_path))
         self.folder = config_dict['folder_path']
-        self.folder_name = "/" + config_dict['folder_name']
+        self.folder_name = config_dict['folder_name']
         if self.folder_name is None:
-            self.folder = "/simulation_{}".format(str(datetime.datetime.now())[0:19].replace(":", "_").replace(' ', '-'))
+            self.folder_name = "/simulation_{}".format(str(datetime.datetime.now())[0:19].replace(":", "_").replace(' ', '-'))
+        else: 
+            self.folder_name = "/" + self.folder_name 
 
         #EDD_obj : Excess Degree Distribution object
         self.p0 = config_dict['manual_p0']
@@ -494,7 +496,11 @@ class Simulation:
 
         percentile_and_mean_to_save[5, :] = mean_distribution
         plt.ylabel('Probability')
-        plt.xlabel('Component size')
+        if mean:
+            xlabel = "Component size divided by [1-S]"
+        else: 
+            xlabel = 'Component size'
+        plt.xlabel(xlabel)
         plt.legend()
         plt.ylim([max(ymin,1e-8), 1])
         plt.xlim([0, x_limit])
