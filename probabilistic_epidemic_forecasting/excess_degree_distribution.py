@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 import time
 import pickle
 from tqdm.std import tqdm
-
+import os
 
 from . import models as mo
 from . import pgf_solvers as pgf
@@ -36,7 +36,7 @@ class NBinom(object):
             self.p0 = manual_p0
         self.sigma = None
         self.gamma_shape = None
-        
+
     def set_params(self, params, simulation=True):
         self.set_param_A(params[0])
         self.set_param_B(params[1])
@@ -46,7 +46,7 @@ class NBinom(object):
         if simulation:
             self.set_sigma(params[3])
             self.set_gamma_shape(params[4])
-            
+
     def set_p0(self):
         if np.isclose(self.k, 1, atol=1e-8):
             self.p0 = 1 - np.log(1 + self.R0)
@@ -54,13 +54,13 @@ class NBinom(object):
             self.p0 = 1 - (self.k * ((self.k / (self.k + self.R0)) ** (self.k - 1) - 1) / (1 - self.k))
         if self.p0 < 0:
             self.p0 = 0
-    
+
     def set_param_A(self, R0):
         if R0 <= 0:
             raise(ParameterError)
         self.params_values[0] = R0
         self.R0 = R0
-    
+
     def set_param_B(self, k):
         if k <= 0:
             raise(ParameterError)
@@ -77,22 +77,22 @@ class NBinom(object):
 
     def set_param_C(self, alph):
         pass
-    
+
     def G1(self, x, fft=True):
         return (1 + (self.R0 / self.k) * (1 - x)) ** (-self.k)
-    
+
     def G0(self, x, fft=True):
         if np.isclose(self.k, 1, atol=1e-10):
             G0 = self.p0 + (1 - self.p0) *(1 - np.log(1 + self.R0 * (1 - x)) / np.log(1 + self.R0))
         else:
             G0 = self.p0 + (1 - self.p0) * ((1 - (1 - self.R0 * x / (self.R0 + self.k))**(1 -self.k)) / (1 - ( self.k / (self.R0 + self.k)) ** (1 - self.k)))
         return G0
-        
+
     def draw_random(self, size):
         '''
         Draws time of infection for next wave of size wave_size from self.distribution
         '''
-        prob_p = self.k / (self.R0 + self.k) 
+        prob_p = self.k / (self.R0 + self.k)
         drawn = sp.stats.nbinom.rvs(n=self.k, p=prob_p, size=size)
         return drawn
 
@@ -102,7 +102,7 @@ class NBinom(object):
         '''
         #eta_s = pgf.get_component_size_dist( mo.NegativeBinomial(self.R0, self.k,self.p0), 4096) #J-G version
         if self.k * s_max <100:
-            distribution = [self.p0] 
+            distribution = [self.p0]
             for s in range(2,s_max):
                 frac_1 = (1 - self.p0) / fct.fast_factorial(s - 1)
                 frac_2 = (1 - self.k) / ((self.k / (self.R0 + self.k)) ** (self.k - 1) - 1)
@@ -125,7 +125,9 @@ class NBinom(object):
 
 #===================================================================//=============================================================================#
 
-with open("test50.txt", "rb") as fp:
+__location__ = os.path.dirname(os.path.realpath(os.path.join(os.getcwd(), os.path.dirname(__file__))))
+
+with open(os.path.join(__location__, "test50.txt"), "rb") as fp:
     PARTITION_TABLE = pickle.load(fp)
 
 class ShiftedPowExpcut(object):
@@ -144,7 +146,7 @@ class ShiftedPowExpcut(object):
             self.p0 = manual_p0
         self.sigma = None
         self.gamma_shape = None
-        
+
     def set_params(self, params, simulation=True):
         self.set_param_A(params[0])
         self.set_param_B(params[1])
@@ -157,19 +159,19 @@ class ShiftedPowExpcut(object):
 
     def set_p0(self):
         Li = np.frompyfunc(lambda degree, x: mpm.fp.polylog(degree, x), 2, 1)
-        self.p0 = 1 - (Li(self.tau - 1,np.exp(-1/self.kappa)) 
+        self.p0 = 1 - (Li(self.tau - 1,np.exp(-1/self.kappa))
                     - Li(self.tau, np.exp(-1/self.kappa))) * Li(self.tau+1, np.exp(-1/self.kappa)) / Li(self.tau, np.exp(-1/self.kappa))**2
         if self.p0 < 0:
             self.p0 = 0
         if self.p0 > 1:
             self.p0 = 1
-    
+
     def set_param_A(self, kappa):
         if kappa <= 0:
             raise(ParameterError)
         self.params_values[0] = kappa
         self.kappa = kappa
-    
+
     def set_param_B(self, tau):
         if tau <= 0:
             raise(ParameterError)
@@ -187,20 +189,20 @@ class ShiftedPowExpcut(object):
     def set_param_C(self, alph):
         pass
 
-    
+
     def G1(self, x, fft=False):
         polylog_tau = np.frompyfunc(lambda z: mpm.fp.polylog(self.tau, z), 1, 1)
         if fft:
             return polylog_tau(x * np.exp(-1 / self.kappa)) / (float(mpm.fp.polylog(self.tau, np.exp(-1 / self.kappa))) * x)
         return (1/x) * (float(mpm.fp.polylog(self.tau, x*np.exp(-1 / self.kappa)))) * (1/float(mpm.fp.polylog(self.tau, np.exp(-1 / self.kappa))))
-    
+
     def G0(self, x, fft=False):
         polylog_tau_p1 = np.frompyfunc(lambda z: mpm.fp.polylog(self.tau + 1, z), 1, 1)
         if fft:
             return self.p0 + (1 - self.p0) * ((polylog_tau_p1(x * np.exp(-1 / self.kappa)))) * (1/float(polylog_tau_p1(np.exp(-1 / self.kappa))))
         return self.p0 + (1 - self.p0) * (float(mpm.fp.polylog(self.tau + 1, x * np.exp(-1 / self.kappa)))) * (1/float(mpm.fp.polylog(self.tau + 1, np.exp(-1 / self.kappa))))
-    
-        
+
+
     def draw_random(self, size):
         '''
         Draws time of infection for next wave of size wave_size from self.distribution
@@ -223,10 +225,10 @@ class ShiftedPowExpcut(object):
         if s_max > 45:
             # eta_s2 = pgf.get_component_size_dist( mo.ShiftedPowerLawCutoff(self.tau, self.kappa,self.p0), 4096) #J-G. version
             eta_s = get_component_size_dist(self, 4096) # Numerical version (faster for s>45)
-        if s_max < 46: 
-            eta_s = self.compute_analytical_distribution(s_max) #Analytical version 
-        
-        return eta_s[1:s_max] 
+        if s_max < 46:
+            eta_s = self.compute_analytical_distribution(s_max) #Analytical version
+
+        return eta_s[1:s_max]
 
 
     def calculate_final_size(self):
@@ -237,16 +239,16 @@ class ShiftedPowExpcut(object):
         R_infinity = 1 - self.G0(u)
         return R_infinity
 
-    
+
 
     def compute_analytical_distribution(self, s_max):
         '''
         Compute small composants size distribution analytically
-        Params: s_max: maximum comp size evaluated (int) 
+        Params: s_max: maximum comp size evaluated (int)
         Returns: Array containing distribution of probabilities of sizes of small-sized comp
         '''
         Li = np.frompyfunc(lambda degree, x: mpm.fp.polylog(degree, x), 2, 1)
-        distribution = [0,self.p0] 
+        distribution = [0,self.p0]
         for s in range(2,s_max):
             frac1 = (1-self.p0)/Li(self.tau + 1,np.exp(-1/self.kappa))
             frac2 = 1/(Li(self.tau,np.exp(-1/self.kappa)))**(s-1)
@@ -258,7 +260,7 @@ class ShiftedPowExpcut(object):
                 for m in range(1,s-1): # de 1 à s-2
                     partition = np.array(PARTITION_TABLE[s,m])
                     frac5 = fct.fast_frac5(partition, self.tau)
-                    frac4 += frac5 * spec.binom(s, m)    
+                    frac4 += frac5 * spec.binom(s, m)
                 prob = frac1*frac2*frac3*frac4/(s-1)
                 distribution.append(prob)
         return distribution
@@ -282,7 +284,7 @@ class Poisson(object):
             self.p0 = manual_p0
         self.sigma = None
         self.gamma_shape = None
-        
+
     def set_params(self, params, simulation=True):
         self.set_param_A(params[0])
         self.set_param_B(params[1])
@@ -292,16 +294,16 @@ class Poisson(object):
         if simulation:
             self.set_sigma(params[3])
             self.set_gamma_shape(params[4])
-            
+
     def set_p0(self):
         self.p0 = np.exp(-self.z)
-    
+
     def set_param_A(self, z):
         if z <= 0:
             raise(ParameterError)
         self.params_values[0] = z
         self.z = z
-    
+
     def set_param_B(self, k):
         pass
 
@@ -316,13 +318,13 @@ class Poisson(object):
     def set_param_C(self, alph):
         pass
 
-    
+
     def G1(self, x):
         return np.exp(self.z * (x - 1))
-    
+
     def G0(self, x):
         return np.exp(self.z * (x - 1))
-        
+
     def draw_random(self, size):
         '''
         Draws time of infection for next wave of size wave_size from self.distribution
@@ -365,7 +367,7 @@ class Exponential(object):
             self.p0 = manual_p0
         self.sigma = None
         self.gamma_shape = None
-        
+
     def set_params(self, params, simulation=True):
         self.set_param_A(params[0])
         self.set_param_B(params[1])
@@ -375,18 +377,18 @@ class Exponential(object):
         if simulation:
             self.set_sigma(params[3])
             self.set_gamma_shape(params[4])
-            
+
     def set_p0(self):
         self.p0 = np.log(np.exp(1/self.kappa)-1)-(1/self.kappa)+1
         if self.p0 < 0:
             self.p0 = 0
-    
+
     def set_param_A(self, kappa):
         if kappa <= 0:
             raise(ParameterError)
         self.params_values[0] = kappa
         self.kappa = kappa
-    
+
     def set_param_B(self, k):
         pass
 
@@ -401,13 +403,13 @@ class Exponential(object):
     def set_param_C(self, alph):
         pass
 
-    
+
     def G1(self, x):
         return (1-np.exp(-1/self.kappa))/(1-x*np.exp(-1/self.kappa))
-    
+
     def G0(self, x):
-        return self.p0 - (np.log( abs( x - np.exp( 1/self.kappa ) ) ) + (1/self.kappa) )  
-        
+        return self.p0 - (np.log( abs( x - np.exp( 1/self.kappa ) ) ) + (1/self.kappa) )
+
     def draw_random(self, size):
         '''
         Draws time of infection for next wave of size wave_size from self.distribution
@@ -458,7 +460,7 @@ class Binom(object):
             self.p0 = manual_p0
         self.sigma = None
         self.gamma_shape = None
-        
+
     def set_params(self, params, simulation=True):
         self.set_param_A(params[0])
         self.set_param_B(params[1])
@@ -468,18 +470,18 @@ class Binom(object):
         if simulation:
             self.set_sigma(params[3])
             self.set_gamma_shape(params[4])
-            
+
     def set_p0(self):
         self.p0 = 1-(1-(1-self.R0/self.k)**(self.k+1))*(self.k/(self.k+1))
         if self.p0 < 0:
             self.p0 = 0
-    
+
     def set_param_A(self, R0):
         if R0 <= 0:
             raise(ParameterError)
         self.params_values[0] = R0
         self.R0 = R0
-    
+
     def set_param_B(self, k):
         if k <= 0:
             raise(ParameterError)
@@ -498,18 +500,18 @@ class Binom(object):
 
     def set_param_C(self, alph):
         pass
-    
+
     def G1(self, x , fft=True):
         return (1 + (self.R0 / self.k) * (x - 1)) ** (self.k)
-    
+
     def G0(self, x, fft=True):
         return self.p0 + self.k*((1+self.R0*(x-1)/self.k)**(self.k+1)-(1-self.R0/self.k)**(self.k+1))/(self.k+1)
-        
+
     def draw_random(self, size):
         '''
         Draws time of infection for next wave of size wave_size from self.distribution
         '''
-        prob_p = self.R0/self.k 
+        prob_p = self.R0/self.k
         n = int(self.k)
         drawn = sp.stats.binom.rvs(n=n, p=prob_p, size=size)
         return drawn
@@ -520,7 +522,7 @@ class Binom(object):
         '''
         #eta_s = pgf.get_component_size_dist( mo.NegativeBinomial(self.R0, self.k,self.p0), 4096) #J-G version
         if s_max*self.k < 150:
-            distribution = [self.p0] 
+            distribution = [self.p0]
             for s in range(2,s_max):
                 frac_1 = self.R0/fct.fast_factorial(s-1)
                 frac_2 = (self.R0/self.k)**(s-2)
@@ -556,7 +558,7 @@ class ShiftedPowerLaw(object):
             self.p0 = manual_p0
         self.sigma = None
         self.gamma_shape = None
-        
+
     def set_params(self, params, simulation=True):
         self.set_param_A(params[0])
         self.set_param_B(params[1])
@@ -568,18 +570,18 @@ class ShiftedPowerLaw(object):
             self.set_p0()
 
     def set_p0(self):
-        self.p0 = 1 + spec.zeta(self.tau+1)*(spec.zeta(self.tau)-spec.zeta(self.tau-1))*(1/(spec.zeta(self.tau))**2) 
+        self.p0 = 1 + spec.zeta(self.tau+1)*(spec.zeta(self.tau)-spec.zeta(self.tau-1))*(1/(spec.zeta(self.tau))**2)
         if self.p0 < 0:
             self.p0 = 0
         if self.p0 > 1:
             self.p0 = 1
-    
+
     def set_param_A(self, tau):
         if tau < 2:
             raise(ParameterError)
         self.params_values[0] = tau
         self.tau = float(tau)
-    
+
     def set_param_B(self, tau):
         pass
 
@@ -594,17 +596,17 @@ class ShiftedPowerLaw(object):
     def set_param_C(self, alph):
         pass
 
-    
+
     def G1(self, x, fft=False):
         polylog_tau = np.frompyfunc(lambda z: mpm.fp.polylog(self.tau, z), 1, 1)
         return polylog_tau(x) / (spec.zeta(self.tau) * x)
-        
-    
+
+
     def G0(self, x, fft=False):
         polylog_tau_p1 = np.frompyfunc(lambda z: mpm.fp.polylog(self.tau + 1, z), 1, 1)
         return self.p0 + (1-self.p0)*(polylog_tau_p1(x))/(spec.zeta(self.tau+1))
-    
-        
+
+
     def draw_random(self, size):
         '''
         Draws time of infection for next wave of size wave_size from self.distribution
@@ -619,11 +621,11 @@ class ShiftedPowerLaw(object):
         if s_max > 45:
             # eta_s2 = pgf.get_component_size_dist( mo.ShiftedPowerLawCutoff(self.tau, self.kappa,self.p0), 4096) #J-G. version
             eta_s = get_component_size_dist(self, 4096) # Numerical version (faster for s>45)
-        if s_max < 46: 
+        if s_max < 46:
             #eta_2 = pgf.get_component_size_dist( mo.ShiftedPowerLaw(self.tau,self.p0), 4096)[:s_max]
             #eta_3 = get_component_size_dist(self)[:s_max]
-            eta_s = self.compute_analytical_distribution(s_max) #Analytical version 
-        return eta_s[1:s_max] 
+            eta_s = self.compute_analytical_distribution(s_max) #Analytical version
+        return eta_s[1:s_max]
 
 
     def calculate_final_size(self):
@@ -634,15 +636,15 @@ class ShiftedPowerLaw(object):
         R_infinity = 1 - self.G0(u)
         return R_infinity
 
-    
+
 
     def compute_analytical_distribution(self, s_max):
         '''
         Compute small composants size distribution analytically
-        Params: s_max: maximum comp size evaluated (int) 
+        Params: s_max: maximum comp size evaluated (int)
         Returns: Array containing distribution of probabilities of sizes of small-sized comp
         '''
-        distribution = [0,self.p0] 
+        distribution = [0,self.p0]
         for s in range(2,s_max):
             frac1 = (spec.zeta(self.tau-1)-spec.zeta(self.tau))/(spec.zeta(self.tau))**(s+1)
             frac2 = 1/(s-1)
@@ -653,7 +655,7 @@ class ShiftedPowerLaw(object):
                 for m in range(1,s-1): # de 1 à s-2
                     partition = np.array(PARTITION_TABLE[s,m])
                     frac5 = fct.fast_frac5(partition, self.tau)
-                    frac4 += frac5 * spec.binom(s, m)    
+                    frac4 += frac5 * spec.binom(s, m)
                 prob = frac1*frac2*frac4
                 distribution.append(prob)
         return distribution
@@ -704,4 +706,3 @@ def get_Kn(x, An, model):
     Solves directly using Kn = x * G0(An(x)).
     """
     return x * model.G0(An, fft=True)
-
