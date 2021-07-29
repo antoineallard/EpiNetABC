@@ -7,5 +7,7 @@ test40.txt
 text50.txt
 test60.txt
 
-run_simulations_NBinom.py
-refine_results_NBinom.py
+run_simulations_NBinom_default_p0.py
+refine_results_NBinom_default_p0.py
+run_simulations_NBinom_custom_p0.py
+refine_results_NBinom_custom_p0.py
