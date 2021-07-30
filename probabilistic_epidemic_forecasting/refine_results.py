@@ -1,12 +1,14 @@
 import pandas as pd
 import numpy as np
-from probabilistic_epidemic_forecasting import Simulation
-from probabilistic_epidemic_forecasting.other_functions import draw_asymmetric_tolerance_windows, draw_ABC_figure
 import sys
 from tqdm import tqdm
 import pickle
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
+
+# local imports
+from .main import Simulation
+from .other_functions import draw_asymmetric_tolerance_windows, draw_ABC_figure
 
 def get_epicurve(dataframe):
     '''
@@ -124,9 +126,17 @@ class PostProd(Simulation):
     def save_dict(self, config_dict):
         pass
 
+    def set_S(self):
+        try:
+            self.S = pd.read_csv(self.path+'/newly_refined_simulation_results.txt').iloc[: , -1]
+        except:
+            self.S = pd.read_csv(self.path+'/refined_simulation_results.txt').iloc[: , -1]
+        self.S = self.S.to_numpy()
+
     def __init__(self, config_dict):
         super(PostProd,self).__init__(config_dict)
         self.path = config_dict['path']
+        self.set_S()
 
     def reset_and_load_results_arrays(self):
         try:
@@ -134,6 +144,7 @@ class PostProd(Simulation):
         except:
             self.refined_dataframe = pd.read_csv(self.path+'/refined_simulation_results.txt').iloc[: , 1:]
         super(PostProd,self).reset_and_load_results_arrays()
+
 
     def generate_ABC_figure(self, fig_name='ABC_figure.png',asym_tol=False):
         self.reset_and_load_results_arrays()
@@ -144,7 +155,7 @@ class PostProd(Simulation):
 
 
 if __name__ == "__main__":
-    folder_path = 'D:\STAGE\Epidemic_forecasting_data\simulation_2021-07-14 16_36_31'
+    folder_path = 'D:\STAGE\Epidemic_forecasting_data\simulation_2021-07-29-14_10_17'
     raw_path = '../Epidemic_forecasting_data/combined_database.txt'
     simulation_path = folder_path+'/refined_simulation_results.txt'
     new_path = folder_path+'/newly_refined_simulation_results.txt'
@@ -156,4 +167,4 @@ if __name__ == "__main__":
     print(test.path)
     test.generate_prior_posterior_parameter_distributions_figure()
     test.generate_ABC_figure(asym_tol=tol)
-    test.compute_and_draw_small_size_components_distributions(color='blue', s_max=40)
+    test.compute_and_draw_small_size_components_distributions(color='blue', s_max=40, normalized=True, fig_name="refined_small_comp_distr")
