@@ -56,19 +56,19 @@ class Simulation:
             self.folder_name = "/" + self.folder_name 
 
         #EDD_obj : Excess Degree Distribution object
-        self.p0 = config_dict['manual_p0']
+        self.p0 = config_dict['custom_p0']
         if self.degree_dist == 'NBinom':
-            self.EDD_obj = EDD.NBinom(manual_p0=self.p0)
+            self.EDD_obj = EDD.NBinom(custom_p0=self.p0)
         if self.degree_dist == 'Binom':
-            self.EDD_obj = EDD.Binom(manual_p0=self.p0)
+            self.EDD_obj = EDD.Binom(custom_p0=self.p0)
         if self.degree_dist == 'ShiftedPowExpcut':
-            self.EDD_obj = EDD.ShiftedPowExpcut(manual_p0=self.p0)
+            self.EDD_obj = EDD.ShiftedPowExpcut(custom_p0=self.p0)
         if self.degree_dist == 'ShiftedPowerLaw':
-            self.EDD_obj = EDD.ShiftedPowerLaw(manual_p0=self.p0)
+            self.EDD_obj = EDD.ShiftedPowerLaw(custom_p0=self.p0)
         if self.degree_dist == 'Poisson':
-            self.EDD_obj = EDD.Poisson(manual_p0=self.p0)
+            self.EDD_obj = EDD.Poisson(custom_p0=self.p0)
         if self.degree_dist == 'Exponential':
-            self.EDD_obj = EDD.Exponential(manual_p0=self.p0)
+            self.EDD_obj = EDD.Exponential(custom_p0=self.p0)
 
         self.param_names = self.EDD_obj.params
         self.n_params = self.EDD_obj.num_param
@@ -426,10 +426,10 @@ class Simulation:
     #        Small components distribution         #
     # ============================================ #
 
-    def compute_and_draw_small_size_components_distributions(self, color, s_max, fig_name='small_comp_distr', x_max=None, mean=False):
+    def compute_and_draw_small_size_components_distributions(self, color, s_max, fig_name='small_comp_distr', x_max=None, normalized=False):
         tqdm.write('Computing small components distribution...')
         self.reset_and_load_results_arrays()
-        perc = self.compile_and_draw_small_component_distr(s_max=s_max, color=color, x_max=x_max, mean=mean)
+        perc = self.compile_and_draw_small_component_distr(s_max=s_max, color=color, x_max=x_max, normalized=normalized)
         saving_path = self.path + '/undirected_' + fig_name
         plt.title('Degree distribution : {}'.format(self.degree_dist))
 
@@ -437,7 +437,7 @@ class Simulation:
                    header='ComponentSize     2.5     25     50     75     97.5    mean', delimiter='    ')
         plt.savefig(saving_path + '.png', dpi=600)
 
-    def compile_and_draw_small_component_distr(self, s_max, color, x_max=None, mean=False):
+    def compile_and_draw_small_component_distr(self, s_max, color, x_max=None, normalized=False):
         '''
         Compile and draw small component using pyplot
 
@@ -454,7 +454,7 @@ class Simulation:
             pbar2.update()
             #compute small comp distribution
             self.EDD_obj.set_params(param, simulation=False)
-            if mean:
+            if normalized:
                 distribution_array[simul, :] = np.array(self.EDD_obj.small_comp_dist(s_max))/(1-self.S[simul])
             else:
                 distribution_array[simul, :] = self.EDD_obj.small_comp_dist(s_max)
@@ -496,8 +496,8 @@ class Simulation:
 
         percentile_and_mean_to_save[5, :] = mean_distribution
         plt.ylabel('Probability')
-        if mean:
-            xlabel = "Component size divided by [1-S]"
+        if normalized:
+            xlabel = "Normalized component size"
         else: 
             xlabel = 'Component size'
         plt.xlabel(xlabel)

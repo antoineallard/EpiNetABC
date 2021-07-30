@@ -22,7 +22,7 @@ ParameterError = ValueError("Parameter out of range.")
 
 class NBinom(object):
     """ Negative-binomial model."""
-    def __init__(self, manual_p0=False):
+    def __init__(self, custom_p0=False):
         # init
         self.params = [r'$R_0$', r'$k$', r'$\sigma$', r'$\gamma_{shape}$']
         self.label = [r'$\tilde{R}_0$=', r'$\tilde{k}$=']
@@ -30,10 +30,10 @@ class NBinom(object):
         self.num_param = 4  # number of parameters
         self.k = None
         self.R0 = None
-        self.manual_p0 = manual_p0
+        self.custom_p0 = custom_p0
         self.p0 = None
-        if manual_p0:
-            self.p0 = manual_p0
+        if custom_p0 is not None:
+            self.p0 = custom_p0
         self.sigma = None
         self.gamma_shape = None
         
@@ -41,7 +41,7 @@ class NBinom(object):
         self.set_param_A(params[0])
         self.set_param_B(params[1])
         self.set_param_C(params[2])
-        if not self.manual_p0:
+        if not self.custom_p0:
             self.set_p0()
         if simulation:
             self.set_sigma(params[3])
@@ -130,7 +130,7 @@ with open("test50.txt", "rb") as fp:
 
 class ShiftedPowExpcut(object):
     """Shifted PowExpcut model."""
-    def __init__(self, manual_p0=False):
+    def __init__(self, custom_p0=False):
 
         self.params = [r'$\kappa$', r'$\tau$', r'$\sigma$', r'$\gamma_{shape}$']
         self.label = [r'$\tilde{\kappa}$=', r'$\tilde{\tau}$=']
@@ -138,10 +138,10 @@ class ShiftedPowExpcut(object):
         self.num_param = 4  # number of parameters
         self.kappa = None
         self.tau = None
-        self.manual_p0 = manual_p0
+        self.custom_p0 = custom_p0
         self.p0 = None
-        if manual_p0:
-            self.p0 = manual_p0
+        if custom_p0 is not None:
+            self.p0 = custom_p0
         self.sigma = None
         self.gamma_shape = None
         
@@ -152,7 +152,7 @@ class ShiftedPowExpcut(object):
         if simulation:
             self.set_sigma(params[3])
             self.set_gamma_shape(params[4])
-        if not self.manual_p0:
+        if not self.custom_p0:
             self.set_p0()
 
     def set_p0(self):
@@ -269,7 +269,7 @@ class ShiftedPowExpcut(object):
 
 class Poisson(object):
     """Poisson distribution model."""
-    def __init__(self, manual_p0=False):
+    def __init__(self, custom_p0=False):
         # init
         self.params = [r'$z$', r'$\sigma$', r'$\gamma_{shape}$']
         self.label = [r'$\tilde{z}$=']
@@ -277,9 +277,9 @@ class Poisson(object):
         self.num_param = 3  # number of parameters
         self.z = None
         self.p0 = None
-        self.manual_p0 = manual_p0
-        if manual_p0:
-            self.p0 = manual_p0
+        self.custom_p0 = custom_p0
+        if custom_p0 is not None:
+            self.p0 = custom_p0
         self.sigma = None
         self.gamma_shape = None
         
@@ -287,7 +287,7 @@ class Poisson(object):
         self.set_param_A(params[0])
         self.set_param_B(params[1])
         self.set_param_C(params[2])
-        if not self.manual_p0:
+        if not self.custom_p0:
             self.set_p0()
         if simulation:
             self.set_sigma(params[3])
@@ -352,7 +352,7 @@ class Poisson(object):
 
 class Exponential(object):
     """Geometric distribution model with p=exp(-1/kappa)."""
-    def __init__(self, manual_p0=False):
+    def __init__(self, custom_p0=False):
         # init
         self.params = [r'$\kappa$', r'$\sigma$', r'$\gamma_{shape}$']
         self.label = [r'$\tilde{\kappa}$=']
@@ -360,9 +360,9 @@ class Exponential(object):
         self.num_param = 3  # number of parameters
         self.kappa = None
         self.p0 = None
-        self.manual_p0 = manual_p0
-        if manual_p0:
-            self.p0 = manual_p0
+        self.custom_p0 = custom_p0
+        if custom_p0 is not None:
+            self.p0 = custom_p0
         self.sigma = None
         self.gamma_shape = None
         
@@ -370,7 +370,7 @@ class Exponential(object):
         self.set_param_A(params[0])
         self.set_param_B(params[1])
         self.set_param_C(params[2])
-        if not self.manual_p0:
+        if not self.custom_p0:
             self.set_p0()
         if simulation:
             self.set_sigma(params[3])
@@ -444,7 +444,7 @@ class Exponential(object):
 
 class Binom(object):
     """ Binomial model."""
-    def __init__(self, manual_p0=False):
+    def __init__(self, custom_p0=False):
         # init
         self.params = [r'$R_0$', r'$k$', r'$\sigma$', r'$\gamma_{shape}$']
         self.label = [r'$\tilde{R}_0$=', r'$\tilde{k}$=']
@@ -452,10 +452,10 @@ class Binom(object):
         self.num_param = 4  # number of parameters
         self.k = None
         self.R0 = None
-        self.manual_p0 = manual_p0
+        self.custom_p0 = custom_p0
         self.p0 = None
-        if manual_p0:
-            self.p0 = manual_p0
+        if custom_p0 is not None:
+            self.p0 = custom_p0
         self.sigma = None
         self.gamma_shape = None
         
@@ -463,7 +463,7 @@ class Binom(object):
         self.set_param_A(params[0])
         self.set_param_B(params[1])
         self.set_param_C(params[2])
-        if not self.manual_p0:
+        if not self.custom_p0:
             self.set_p0()
         if simulation:
             self.set_sigma(params[3])
@@ -543,7 +543,7 @@ class Binom(object):
 
 class ShiftedPowerLaw(object):
     """Shifted PowExpcut model."""
-    def __init__(self, manual_p0=False):
+    def __init__(self, custom_p0=False):
 
         self.params = [r'$\tau$', r'$\sigma$', r'$\gamma_{shape}$']
         self.label = [r'$\tilde{\tau}$=']
@@ -551,9 +551,9 @@ class ShiftedPowerLaw(object):
         self.num_param = 3  # number of parameters
         self.tau = None
         self.p0 = None
-        self.manual_p0 = manual_p0
-        if manual_p0:
-            self.p0 = manual_p0
+        self.custom_p0 = custom_p0
+        if custom_p0 is not None:
+            self.p0 = custom_p0
         self.sigma = None
         self.gamma_shape = None
         
@@ -564,7 +564,7 @@ class ShiftedPowerLaw(object):
         if simulation:
             self.set_sigma(params[3])
             self.set_gamma_shape(params[4])
-        if not self.manual_p0:
+        if not self.custom_p0:
             self.set_p0()
 
     def set_p0(self):
