@@ -127,7 +127,7 @@ class NBinom(object):
 
 __location__ = os.path.dirname(os.path.realpath(os.path.join(os.getcwd(), os.path.dirname(__file__))))
 
-with open(os.path.join(__location__, "test50.txt"), "rb") as fp:
+with open(os.path.join(__location__, "partitions.txt"), "rb") as fp:
     PARTITION_TABLE = pickle.load(fp)
 
 class ShiftedPowExpcut(object):
