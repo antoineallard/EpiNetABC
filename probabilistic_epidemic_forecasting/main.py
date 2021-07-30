@@ -430,12 +430,13 @@ class Simulation:
         tqdm.write('Computing small components distribution...')
         self.reset_and_load_results_arrays()
         perc = self.compile_and_draw_small_component_distr(s_max=s_max, color=color, x_max=x_max, normalized=normalized)
-        saving_path = self.path + '/undirected_' + fig_name
+        saving_path = self.path + '/' + fig_name
         plt.title('Degree distribution : {}'.format(self.degree_dist))
 
         np.savetxt(saving_path + '.txt', np.hstack((np.arange(start=1, stop=perc.shape[1]+1).reshape(perc.shape[1], 1), perc.T)),
                    header='ComponentSize     2.5     25     50     75     97.5    mean', delimiter='    ')
         plt.savefig(saving_path + '.png', dpi=600)
+    
 
     def compile_and_draw_small_component_distr(self, s_max, color, x_max=None, normalized=False):
         '''
