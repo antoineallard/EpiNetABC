@@ -100,22 +100,11 @@ class NBinom(object):
         '''
         Computes analytically the small components distribution
         '''
-        #eta_s = pgf.get_component_size_dist( mo.NegativeBinomial(self.R0, self.k,self.p0), 4096) #J-G version
         if self.k * s_max <100:
             distribution = [self.p0]
             for s in range(2,s_max):
-                # Ta version Oli
-                # frac_1 = (1 - self.p0) / fct.fast_factorial(s - 1)
-                # frac_2 = (1 - self.k) / ((self.k / (self.R0 + self.k)) ** (self.k - 1) - 1)
-                # frac_3 = sp.special.gamma(s * self.k + s - 2)/sp.special.gamma(s * self.k)
-                # frac_4 = (self.R0 / self.k) ** (s/2 )
-                # frac_45 = (self.R0 / self.k) ** (s/2 - 1)
-                # frac_5 = (1 + self.R0 / self.k) ** (-s * self.k - s + 2)
-                # distribution.append(frac_1 * frac_2 * frac_3 * frac_4 * frac_5 * frac_45)
-                # Version dans laquelle j'utilise un trick pour éviter de les factoriels/fonctions gamma explosent.
                 frac_1 = (1 - self.p0)
                 frac_2 = (1 - self.k) / ((self.k / (self.R0 + self.k)) ** (self.k - 1) - 1)
-                # frac_3 = sp.special.gamma(s * self.k + s - 2)/sp.special.gamma(s * self.k)/ fct.fast_factorial(s - 1)
                 frac_3 = np.exp ( sp.special.loggamma(s * self.k + s - 2) - sp.special.loggamma(s * self.k) - sp.special.loggamma(s) )
                 frac_4 = (self.R0 / self.k) ** (s/2 )
                 frac_45 = (self.R0 / self.k) ** (s/2 - 1)
@@ -233,7 +222,6 @@ class ShiftedPowExpcut(object):
         Computes analytically the small components distribution
         '''
         if s_max > 45:
-            # eta_s2 = pgf.get_component_size_dist( mo.ShiftedPowerLawCutoff(self.tau, self.kappa,self.p0), 4096) #J-G. version
             eta_s = get_component_size_dist(self, 4096) # Numerical version (faster for s>45)
         if s_max < 46:
             eta_s = self.compute_analytical_distribution(s_max) #Analytical version
@@ -628,12 +616,9 @@ class ShiftedPowerLaw(object):
         '''
         Computes analytically the small components distribution
         '''
-        if s_max > 45:
-            # eta_s2 = pgf.get_component_size_dist( mo.ShiftedPowerLawCutoff(self.tau, self.kappa,self.p0), 4096) #J-G. version
+        if s_max > 45: 
             eta_s = get_component_size_dist(self, 4096) # Numerical version (faster for s>45)
         if s_max < 46:
-            #eta_2 = pgf.get_component_size_dist( mo.ShiftedPowerLaw(self.tau,self.p0), 4096)[:s_max]
-            #eta_3 = get_component_size_dist(self)[:s_max]
             eta_s = self.compute_analytical_distribution(s_max) #Analytical version
         return eta_s[1:s_max]
 
@@ -694,7 +679,7 @@ def get_component_size_dist(model, resolution=4096):
 def get_An(x, model):
     """Compute the (evaluated) An probability generating function.
 
-    Solves for An by iteration of An(x) = x * G1(An(x)).
+    Solves for A_n by iteration of An(x) = x * G1(An(x)).
     """
     try:
         iter(x)
@@ -711,7 +696,7 @@ def get_An(x, model):
     return new_An
 
 def get_Kn(x, An, model):
-    """Compute the (evaluated) Kn probability generating function.
+    """Compute the (evaluated) K_n probability generating function.
 
     Solves directly using Kn = x * G0(An(x)).
     """
