@@ -484,7 +484,7 @@ class Simulation:
             x_limit = s_max
         else:
             x_limit = x_max
-        percentile_and_mean_to_save = np.zeros((6, s_max-1))
+        percentile_and_mean_to_save = np.zeros((8, s_max-1))
 
         ymin = 0
         for index, perc in enumerate([2.5, 5, 25, 50, 75, 95, 97.5]):
@@ -495,7 +495,7 @@ class Simulation:
             ax.semilogy(x_data, percentile_curve, color='black', linestyle='dotted', linewidth=1)
             ax.annotate('{}'.format(perc), fontsize=8, xy=(x_data[int(x_limit * perc/110)], percentile_curve[int(x_limit * perc/110)]))
 
-        percentile_and_mean_to_save[5, :] = mean_distribution
+        percentile_and_mean_to_save[7, :] = mean_distribution
         plt.ylabel('Probability')
         if normalized:
             xlabel = "Normalized component size"
