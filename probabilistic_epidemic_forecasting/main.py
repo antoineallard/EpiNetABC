@@ -489,7 +489,7 @@ class Simulation:
         ymin = 0
         for index, perc in enumerate([2.5, 25, 50, 75, 97.5]):
             percentile_curve = np.percentile(distribution_array, q=perc, axis=0)
-            if index == 2.5:
+            if perc == 2.5:
                 ymin = min(percentile_curve)
             percentile_and_mean_to_save[index, :] = percentile_curve
             ax.semilogy(x_data, percentile_curve, color='black', linestyle='dotted', linewidth=1)
