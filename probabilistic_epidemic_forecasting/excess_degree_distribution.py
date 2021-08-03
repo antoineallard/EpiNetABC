@@ -104,9 +104,19 @@ class NBinom(object):
         if self.k * s_max <100:
             distribution = [self.p0]
             for s in range(2,s_max):
-                frac_1 = (1 - self.p0) / fct.fast_factorial(s - 1)
+                # Ta version Oli
+                # frac_1 = (1 - self.p0) / fct.fast_factorial(s - 1)
+                # frac_2 = (1 - self.k) / ((self.k / (self.R0 + self.k)) ** (self.k - 1) - 1)
+                # frac_3 = sp.special.gamma(s * self.k + s - 2)/sp.special.gamma(s * self.k)
+                # frac_4 = (self.R0 / self.k) ** (s/2 )
+                # frac_45 = (self.R0 / self.k) ** (s/2 - 1)
+                # frac_5 = (1 + self.R0 / self.k) ** (-s * self.k - s + 2)
+                # distribution.append(frac_1 * frac_2 * frac_3 * frac_4 * frac_5 * frac_45)
+                # Version dans laquelle j'utilise un trick pour éviter de les factoriels/fonctions gamma explosent.
+                frac_1 = (1 - self.p0)
                 frac_2 = (1 - self.k) / ((self.k / (self.R0 + self.k)) ** (self.k - 1) - 1)
-                frac_3 = sp.special.gamma(s * self.k + s - 2)/sp.special.gamma(s * self.k)
+                # frac_3 = sp.special.gamma(s * self.k + s - 2)/sp.special.gamma(s * self.k)/ fct.fast_factorial(s - 1)
+                frac_3 = np.exp ( sp.special.loggamma(s * self.k + s - 2) - sp.special.loggamma(s * self.k) - sp.special.loggamma(s) )
                 frac_4 = (self.R0 / self.k) ** (s/2 )
                 frac_45 = (self.R0 / self.k) ** (s/2 - 1)
                 frac_5 = (1 + self.R0 / self.k) ** (-s * self.k - s + 2)
