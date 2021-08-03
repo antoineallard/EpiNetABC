@@ -52,8 +52,8 @@ class Simulation:
         self.folder_name = config_dict['folder_name']
         if self.folder_name is None:
             self.folder_name = "/simulation_{}".format(str(datetime.datetime.now())[0:19].replace(":", "_").replace(' ', '-'))
-        else: 
-            self.folder_name = "/" + self.folder_name 
+        else:
+            self.folder_name = "/" + self.folder_name
 
         #EDD_obj : Excess Degree Distribution object
         self.p0 = config_dict['custom_p0']
@@ -434,9 +434,9 @@ class Simulation:
         plt.title('Degree distribution : {}'.format(self.degree_dist))
 
         np.savetxt(saving_path + '.txt', np.hstack((np.arange(start=1, stop=perc.shape[1]+1).reshape(perc.shape[1], 1), perc.T)),
-                   header='ComponentSize     2.5     25     50     75     97.5    mean', delimiter='    ')
+                   header='ComponentSize     2.5     5     25     50     75     95     97.5    mean', delimiter='    ')
         plt.savefig(saving_path + '.png', dpi=600)
-    
+
 
     def compile_and_draw_small_component_distr(self, s_max, color, x_max=None, normalized=False):
         '''
@@ -487,7 +487,7 @@ class Simulation:
         percentile_and_mean_to_save = np.zeros((6, s_max-1))
 
         ymin = 0
-        for index, perc in enumerate([2.5, 25, 50, 75, 97.5]):
+        for index, perc in enumerate([2.5, 5, 25, 50, 75, 95, 97.5]):
             percentile_curve = np.percentile(distribution_array, q=perc, axis=0)
             if perc == 2.5:
                 ymin = min(percentile_curve)
@@ -499,7 +499,7 @@ class Simulation:
         plt.ylabel('Probability')
         if normalized:
             xlabel = "Normalized component size"
-        else: 
+        else:
             xlabel = 'Component size'
         plt.xlabel(xlabel)
         plt.legend()
