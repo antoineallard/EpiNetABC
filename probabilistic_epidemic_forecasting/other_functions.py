@@ -1,3 +1,7 @@
+"""
+File containing many useful functions that couldn't find a family
+"""
+
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.transforms as transforms
@@ -12,20 +16,9 @@ from math import factorial
 from numba import njit
 import math
 
-def load_ebola_dataframes():
-    sheets = ["lab-confirmed_database.txt", "suspected_database.txt", "combined_database.txt"]
-    path = "../Epidemic_forecasting_data/"
-
-    confirmed_df = pd.read_csv(path+sheets[0])
-    suspected_df = pd.read_csv(path+sheets[1])
-    combined_df = pd.read_csv(path+sheets[2])
-
-    return confirmed_df, suspected_df, combined_df
-
-
 def get_epicurve(dataframe):
     '''
-    Takes a dataframe containing epidemic data and returns the epicurve, and the epicurve_dict
+    Takes a dataframe containing epidemic data and returns the epicurve
     '''
     key = "Date of symptom onset "
     time_serie_string = list(dataframe[key])
@@ -38,7 +31,7 @@ def get_epicurve(dataframe):
     epicurve_dictionnary = {}
     for days_since_outbreak, nb_infected in zip(np.arange(n_bins), epicurve):
         epicurve_dictionnary[days_since_outbreak] = nb_infected
-    return epicurve #, epicurve_dictionnary
+    return epicurve
 
 
 def get_simulation_arrays_from_dataframe(dataframe, n_params):
@@ -57,7 +50,6 @@ def get_simulation_arrays_from_dataframe(dataframe, n_params):
 def draw_prior_posterior_distributions(prior_configuration_array, posterior_configuration_array, param_names):
     '''
     Generates figure showing prior and posterior distributions of parameters
-
     params: prior_config_array, osterior_configuration_array, param_names(list): contains param_names(str)
     '''
     fig, ax = plt.subplots(2, len(param_names), figsize=(9, 7))
@@ -79,8 +71,7 @@ def draw_prior_posterior_distributions(prior_configuration_array, posterior_conf
 
 def draw_tolerance_windows(tolerances, real_epicurve):
     '''
-    adds tolerance windows to ABC_figure
-
+    Adds symetric tolerance windows to ABC_figure
     Params: tolerances(list): all windows of tolerances e.g [[30],[15]] meaning one evaluation at day 30 with 15% relative tolerance
     '''
     for i in range(len(tolerances[0])):
@@ -89,9 +80,9 @@ def draw_tolerance_windows(tolerances, real_epicurve):
 
 def draw_asymmetric_tolerance_windows(tolerances, real_epicurve):
     '''
-    adds tolerance windows to ABC_figure
-
+    Adds asymetric tolerance windows to ABC_figure
     Params: tolerances(dict): all windows of tolerances e.g {30:(15,30), 45:(5,25)}
+            ,real epicurve: array containing active cases per day (real data)
     '''
     for i in tolerances:
         down = real_epicurve[i-1]*(0.01 * tolerances[i][0] )   # -1 because days are counted from 0
@@ -102,7 +93,6 @@ def draw_asymmetric_tolerance_windows(tolerances, real_epicurve):
 def draw_ABC_figure(simulation_array, config_array, real_epicurve, param_names, max_time, tolerances, N_simul, asym_tol=False):
     '''
     Plots raw data and simulation results. y: Number of cases x:Number of days since outbreak
-
     Params: simulation_array, config_array: parameters, real_epicurve, param_names(list): contains param_names(str), max_time(int): total time of epidemic study,
             tolerances(list): all windows of tolerances e.g [[30],[15]] meaning one evaluation at day 30 with 15% relative tolerance, N_simul(int): total number of simulations
     '''
@@ -132,9 +122,10 @@ def draw_ABC_figure(simulation_array, config_array, real_epicurve, param_names, 
 
 def relaxation_method(func, u_0=None):
     '''
-    relaxation algorithm to find roots of function
-
-    Params: func: python functions (most likely the same function with different parameters), u_0(array): contains all initial values
+    Relaxation algorithm to find roots of function
+    Params: func: python functions (most likely the same function with different parameters), 
+            u_0: contains initial value
+    Returns: a root of func
     '''
     u = u_0
     u_i = func(u_0)
@@ -145,10 +136,9 @@ def relaxation_method(func, u_0=None):
 
 def relaxation_for_arrays(func, u_0=None):
     '''
-    Relaxation algorithm to find root of function
-
-    Params: func: python functions (most likely the same function with different z), u_0(array): contains all initial values
-
+    Relaxation algorithm to find root of function for multiple functions
+    Params: func: python functions (most likely the same function with different parameters), 
+            u_0(array): contains all initial values
     Returns: a root of func
     '''
     u = u_0
@@ -158,26 +148,10 @@ def relaxation_for_arrays(func, u_0=None):
         u_i = func(u)
     return u_i
 
-def Li(n, x): # nth polylogarithm of x
-    if type(x) == np.float64:
-        result = complex(str(mpm.polylog(n, x)).replace(' ', ''))
-    else:
-        if np.amax(np.abs(np.log(x))) > 5 or np.isclose(a=n, b=round(n), atol=0.0001):
-            result = [complex(str(mpm.polylog(n, x_i)).replace(' ', '')) for x_i in x]
-        else:
-            result = [polylog_ext(order=n, z=x_i) for x_i in x]
-    return np.array(result)
-
-def polylog_ext(order, z):
-    p = order
-    omega = np.complex(np.log(np.abs(z)), np.angle(z))
-    k_i = np.arange(100)
-    result_i = (sc.zeta(p - k_i) * omega** k_i) / mpm.factorial(k_i)
-    sum = np.sum(result_i)
-    Li_p_z = sum + sc.gamma(1-p) * (-omega)**(p-1)
-    return Li_p_z
-
 def partitions(n, k, a):
+    """
+    Finds and yields all partitions of integer "n" containing "k" elements greater or equal to "a"
+    """
     if k == 1 and a <= n :
         yield [n]
     elif n > 0 and k > 0:

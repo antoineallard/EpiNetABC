@@ -1,5 +1,8 @@
+'''
+Main file used to run the ABC and draw figures presenting results.
+'''
+
 import os
-import itertools
 import pickle
 import datetime
 import pandas as pd
@@ -8,7 +11,6 @@ from tqdm import tqdm
 from scipy.stats import nbinom, gamma, norm, loguniform
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
-import time
 import sys
 import pickle
 
@@ -255,8 +257,8 @@ class Simulation:
     def selected_within_stat_distance_simulation(self, simulation_array):
         '''
         Discards simulations that are far from data to ligthen futur calculations
-
-        Params: simulation_array, rel_tolerance(float from config dict), epicurve: raw epidemic data
+        Params: simulation_array
+        Returns: Boolean vector
         '''
         real_array = np.array([self.real_epicurve[self.max_time] for i in range(len(simulation_array))])
         mean_rel_diff_vector = np.multiply(np.abs(simulation_array[:, -1] - real_array), 1/(real_array))
@@ -313,10 +315,6 @@ class Simulation:
     def simulate_epidemic_size(self):
         '''
         Computes the projected final epidemic size (ratio) for each succesful simulation's set of parameters
-
-        Params: dataframe: A panda dataframe containing the epidemic succesful simulations, degree_distr(str): Poisson, NBinom etc.
-
-        Returns: The dataframe with added column
         '''
         final_size_estimations = []
         for row in self.dataframe.itertuples():
@@ -347,9 +345,7 @@ class Simulation:
     def multiple_symmetric_selector(self, path):
         '''
         Selects succesful simulations according to new windows of tolerance
-
-        params: path(str): path to cvs file containing results, up/down_tol(float): tolerance, n_eval: number of windows
-
+        params: path(str): path to cvs file containing results
         Return: The saving path, the refined dataframe
         '''
         simulation, config = self.get_simulation_arrays()
@@ -372,10 +368,7 @@ class Simulation:
     def selection_vector_generator(self, simulation_array):
         '''
         Creates a boolean vector in which True corresponds to accepted simulations and false corresponds to rejected simulations
-
-        Params: simulation_array: simulation array without parameters, eval(list): evaluations e.g [[30],[15]] meaning one evaluation at day 30 with 15% relative tolerance,
-                real_epicurve= real data epicurve array
-
+        Params: simulation_array: simulation array without parameters
         Return: List of boolean
         '''
         evaluation_days = np.array(self.tolerances[0])-1
@@ -441,10 +434,8 @@ class Simulation:
     def compile_and_draw_small_component_distr(self, s_max, color, x_max=None, normalized=False):
         '''
         Compile and draw small component using pyplot
-
         Params: s_max: maximum comp size evaluated (int), color(str): color of the drawn small comp distr,
-
-
+                normalized: Boolean, divide results by [1-S] if True 
         Returns: Array containing distribution of probabilities of sizes of small-sized comp
         '''
         fig, ax = plt.subplots()

@@ -1,3 +1,7 @@
+'''
+File that creates a GUI that simplify the usage of the whole package (except results refinement)
+'''
+
 import tkinter as tk
 from tkinter import Tk, ttk, filedialog
 

@@ -1,20 +1,16 @@
-from math import nan, factorial
-from re import T
+'''
+File containing multiple class containing all the methods for each excess degree distributions
+'''
+
 import numpy as np
 import scipy as sp
 import scipy.special as spec
 import mpmath as mpm
-import matplotlib.pyplot as plt
-import time
 import pickle
-from tqdm.std import tqdm
 import os
 
-from . import models as mo
-from . import pgf_solvers as pgf
+#Local imports
 from . import other_functions as fct
-from .Tools import FunctionBookshelf as fbs
-from .Tools import NetworkToolKit as ntk
 
 
 

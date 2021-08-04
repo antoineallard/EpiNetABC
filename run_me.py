@@ -1,3 +1,7 @@
+'''
+File that can be ran by anyone to directly launch the ABC and create figures containing results
+'''
+
 from probabilistic_epidemic_forecasting import App
 from probabilistic_epidemic_forecasting import Simulation
 import matplotlib.pyplot as plt

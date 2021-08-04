@@ -27,14 +27,14 @@ def get_epicurve(dataframe):
         epicurve_dictionnary[days_since_outbreak] = nb_infected
     return epicurve #, epicurve_dictionnary
 
-def refine_tolerance(raw_data, new_path, simulated_data_path, tolerances):
+def refine_tolerance(raw_data_path, new_path, simulated_data_path, tolerances):
         '''
         Redefines windows of tolerance for the simulation and writes a new .txt containing only refined succesful simulations
 
-        Params: raw_data: path to raw data, new_path: path where to save newly refined data, simulated_data_path: path to refined_data.txt
-                tolerances(dict): indicates new refined tolerances e.g: {30:(10,50), 45:(10,30)}  
+        Params: raw_data_path(str): path to raw data, new_path(str): path where to save newly refined data, 
+                simulated_data_path(str): path to refined_data.txt, tolerances(dict): indicates new refined tolerances e.g: {30:(10,50), 45:(10,30)}  
         '''
-        refined_results_path, refined_dataframe = multiple_asymmetric_selector(raw_data, new_path, simulated_data_path, tolerances)
+        refined_results_path, refined_dataframe = multiple_asymmetric_selector(raw_data_path, new_path, simulated_data_path, tolerances)
         refined_dataframe.to_csv(refined_results_path)
         return tolerances
 
@@ -43,9 +43,8 @@ def refine_tolerance(raw_data, new_path, simulated_data_path, tolerances):
 def multiple_asymmetric_selector(raw_data_path, new_path, simulated_data_path, tolerances):
     '''
     Selects succesful simulations according to new windows of tolerance
-
-    params: path(str): path to cvs file containing results, up/down_tol(float): tolerance
-
+    Params: raw_data_path(str): path to raw data, new_path(str): path where to save newly refined data, 
+                simulated_data_path(str): path to refined_data.txt, tolerances(dict): indicates new refined tolerances e.g: {30:(10,50), 45:(10,30)}  
     Return: The saving path, the refined dataframe
     '''
     simulation, dataframe = get_simulation_arrays(simulated_data_path)
@@ -58,6 +57,7 @@ def multiple_asymmetric_selector(raw_data_path, new_path, simulated_data_path, t
 def get_simulation_arrays(path): #OK
     '''
     Returns a tuple containing the simulation results array and then the parameters array
+    Param: The path to cvs file containing saved simulation results
     '''
     dataframe = pd.read_csv(path).iloc[: , 1:]
     data_array = dataframe.to_numpy()
@@ -70,9 +70,8 @@ def get_simulation_arrays(path): #OK
 def selection_vector_generator(raw_data_path, simulation_array, tolerances): #OK
     '''
     Creates a boolean vector in which True corresponds to accepted simulations and false corresponds to rejected simulations
-
-    Params: simulation_array: simulation array without parameters, tolerances: Dict containing {day:(down_tol,up_tol), day:(down_tol, up_tol)}
-
+    Params: raw_data_path(str): path to raw data, simulation_array: simulation array without parameters, 
+            tolerances: Dict containing {day:(down_tol,up_tol), day:(down_tol, up_tol)}
     Return: List of boolean
     '''
     evaluation_days = np.array(list(tolerances.keys()))-1
@@ -112,11 +111,18 @@ def selection_vector_generator(raw_data_path, simulation_array, tolerances): #OK
         sys.exit()
 
 def load_config_dict(path):
+    """
+    Loads config dict (pickle) saved from main.py
+    """
     with open(path+'/config_dict.pickle', 'rb') as handle:
         return(pickle.load(handle))
 
 
 class PostProd(Simulation):
+    """
+    Child of Simulation, this class is used to refine results, write new results and redraw figures.
+    """
+    
     def set_path(self):
         pass
 
