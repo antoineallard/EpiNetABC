@@ -248,10 +248,10 @@ class Simulation:
 
                 i = -1
             i += 1
-
         self.delete_empty_rows()
-        self.compute_and_save_within_range_simulations()
-        self.save_and_reset_temporary_array()
+        if len(self.temporary_data_array) > 0:
+            self.compute_and_save_within_range_simulations()
+            self.save_and_reset_temporary_array()
         header = self.param_names + ['T' + str(i) for i in range(1, self.max_time + 1)]
         self.dataframe = pd.DataFrame(data=np.loadtxt('{}/simulation_results.txt'.format(self.path)),columns=header)
 
@@ -281,7 +281,7 @@ class Simulation:
         data_array = self.temporary_data_array
         sim_lenght = self.max_time
         simulation_results_array = data_array[:, self.n_params: self.n_params+sim_lenght]
-        selection_vector = self.selection_vector_generator(simulation_results_array)
+        selection_vector = self.selection_vector_generator(simulation_results_array, pbar=False)
         with open("{}/simulation_results.txt".format(self.path), "ab") as file:
            np.savetxt(file, self.temporary_data_array[selection_vector, :self.max_time+self.n_params])
 
@@ -361,7 +361,7 @@ class Simulation:
         configuration_array = data_array[:, :self.n_params]
         return simulation_results_array, configuration_array
 
-    def selection_vector_generator(self, simulation_array):
+    def selection_vector_generator(self, simulation_array, pbar=True):
         '''
         Creates a boolean vector in which True corresponds to accepted simulations and false corresponds to rejected simulations
         Params: simulation_array: simulation array without parameters
@@ -375,9 +375,11 @@ class Simulation:
         tolerance_array = np.zeros((len(simulation_array_at_eval_days),len(evaluation_days)))
         for day, tol in enumerate(self.tolerances[1]):
             tolerance_array[: , day] = np.isclose(simulation_array_at_eval_days[: , day], real_array[: , day],   rtol = tol/100)
-        pbar3 = tqdm(total=len(tolerance_array),colour='red')
+        if pbar:
+            pbar3 = tqdm(total=len(tolerance_array),colour='red')
         for row in tolerance_array:
-            pbar3.update()
+            if pbar: 
+                pbar3.update()
             if all(row):
                 selection_vector = np.append(selection_vector, True)
             else:
