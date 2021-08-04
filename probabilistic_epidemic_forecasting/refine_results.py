@@ -1,3 +1,7 @@
+'''
+File used to refine results once the simulations are done and the files are written.
+'''
+
 import pandas as pd
 import numpy as np
 import sys
@@ -122,7 +126,7 @@ class PostProd(Simulation):
     """
     Child of Simulation, this class is used to refine results, write new results and redraw figures.
     """
-    
+
     def set_path(self):
         pass
 

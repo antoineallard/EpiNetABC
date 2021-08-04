@@ -1,5 +1,6 @@
 '''
-File that can be ran by anyone to directly launch the ABC and create figures containing results
+File that can be ran by anyone to directly launch the ABC and create figures containing results 
+with minimal customization parameters
 '''
 
 from probabilistic_epidemic_forecasting import App

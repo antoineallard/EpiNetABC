@@ -271,7 +271,10 @@ class App(tk.Tk):
                    'manual_p0':False,
                    'tolerances' : [[int(i) for i in self.windows_entry_var.get().split(',')],
                                     [float(i) for i in self.tolerances_entry_var.get().split(',')]],
-                   'data_path': self.path} 
+                   'data_path': self.path,
+                   'folder_path': None,
+                   'folder_name': None,
+                   'custom_p0': None} 
 
     def explore(self):
         self.path = filedialog.askopenfilename(initialdir = "/",
