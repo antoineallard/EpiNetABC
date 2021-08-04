@@ -249,32 +249,25 @@ class Simulation:
                 i = -1
             i += 1
 
+        self.delete_empty_rows()
         self.compute_and_save_within_range_simulations()
         self.save_and_reset_temporary_array()
         header = self.param_names + ['T' + str(i) for i in range(1, self.max_time + 1)]
         self.dataframe = pd.DataFrame(data=np.loadtxt('{}/simulation_results.txt'.format(self.path)),columns=header)
 
-    def selected_within_stat_distance_simulation(self, simulation_array):
-        '''
-        Discards simulations that are far from data to ligthen futur calculations
-        Params: simulation_array
-        Returns: Boolean vector
-        '''
-        real_array = np.array([self.real_epicurve[self.max_time] for i in range(len(simulation_array))])
-        mean_rel_diff_vector = np.multiply(np.abs(simulation_array[:, -1] - real_array), 1/(real_array))
-        selection_vector = mean_rel_diff_vector < self.tolerances[1][-1]/100
-        return selection_vector
 
-    def save_and_reset_temporary_array(self):
-        '''
-        Writes all results from simulation in .txt files and resets the temporary data_array
-        '''
+    def delete_empty_rows(self):
         row_to_delete = []
         for i in range(len(self.temporary_data_array)):
             if np.all(self.temporary_data_array[i]==0):
                 row_to_delete.append(i)
         for row in reversed(row_to_delete):
             self.temporary_data_array = np.delete(self.temporary_data_array, row, 0) #delete empty rows
+
+    def save_and_reset_temporary_array(self):
+        '''
+        Writes all results from simulation in .txt files and resets the temporary data_array
+        '''
         with open("{}/total_results.txt".format(self.path), "ab") as file:
             np.savetxt(fname=file, X=self.temporary_data_array)
         with open('{}/explored_parameters.txt'.format(self.path), 'ab') as file:
@@ -285,7 +278,10 @@ class Simulation:
         '''
         Writes accepted results from simulation in .txt files
         '''
-        selection_vector = self.selected_within_stat_distance_simulation(self.temporary_data_array[:, :self.max_time+self.n_params])
+        data_array = self.temporary_data_array
+        sim_lenght = self.max_time
+        simulation_results_array = data_array[:, self.n_params: self.n_params+sim_lenght]
+        selection_vector = self.selection_vector_generator(simulation_results_array)
         with open("{}/simulation_results.txt".format(self.path), "ab") as file:
            np.savetxt(file, self.temporary_data_array[selection_vector, :self.max_time+self.n_params])
 
