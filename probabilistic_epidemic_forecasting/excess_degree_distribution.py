@@ -102,10 +102,12 @@ class NBinom(object):
                 frac_1 = (1 - self.p0)
                 frac_2 = (1 - self.k) / ((self.k / (self.R0 + self.k)) ** (self.k - 1) - 1)
                 frac_3 = np.exp ( sp.special.loggamma(s * self.k + s - 2) - sp.special.loggamma(s * self.k) - sp.special.loggamma(s) )
-                frac_4 = (self.R0 / self.k) ** (s/2 )
-                frac_45 = (self.R0 / self.k) ** (s/2 - 1)
-                frac_5 = (1 + self.R0 / self.k) ** (-s * self.k - s + 2)
-                distribution.append(frac_1 * frac_2 * frac_3 * frac_4 * frac_5 * frac_45)
+                # frac_4 = (self.R0 / self.k) ** (s/2 )
+                # frac_45 = (self.R0 / self.k) ** (s/2 - 1)
+                # frac_5 = (1 + self.R0 / self.k) ** (-s * self.k - s + 2)
+                # distribution.append(frac_1 * frac_2 * frac_3 * frac_4 * frac_5 * frac_45)
+                frac_4 = np.exp( (s - 1) * np.log(self.R0 / self.k) - (s * self.k + s - 2) * np.log(1 + self.R0 / self.k) )
+                distribution.append(frac_1 * frac_2 * frac_3 * frac_4)
         else:
             distribution = get_component_size_dist(self)[1:s_max]
         return distribution
@@ -612,7 +614,7 @@ class ShiftedPowerLaw(object):
         '''
         Computes analytically the small components distribution
         '''
-        if s_max > 45: 
+        if s_max > 45:
             eta_s = get_component_size_dist(self, 4096) # Numerical version (faster for s>45)
         if s_max < 46:
             eta_s = self.compute_analytical_distribution(s_max) #Analytical version
