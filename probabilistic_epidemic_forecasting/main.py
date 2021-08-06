@@ -281,7 +281,7 @@ class Simulation:
         data_array = self.temporary_data_array
         sim_lenght = self.max_time
         simulation_results_array = data_array[:, self.n_params: self.n_params+sim_lenght]
-        selection_vector = self.selection_vector_generator(simulation_results_array, pbar=False)
+        selection_vector = self.selection_vector_generator(simulation_results_array, refine=False)
         with open("{}/simulation_results.txt".format(self.path), "ab") as file:
            np.savetxt(file, self.temporary_data_array[selection_vector, :self.max_time+self.n_params])
 
@@ -361,34 +361,45 @@ class Simulation:
         configuration_array = data_array[:, :self.n_params]
         return simulation_results_array, configuration_array
 
-    def selection_vector_generator(self, simulation_array, pbar=True):
+    def selection_vector_generator(self, simulation_array, refine=True):
         '''
         Creates a boolean vector in which True corresponds to accepted simulations and false corresponds to rejected simulations
         Params: simulation_array: simulation array without parameters
         Return: List of boolean
         '''
-        evaluation_days = np.array(self.tolerances[0])-1
+        if refine:
+            tolerances = self.tolerances[1]
+            evaluation_days = np.array(self.tolerances[0])-1     
+        else:
+            tolerances = [self.tolerances[1][-1]]
+            evaluation_days = np.array([self.max_time-1])
         selection_vector = np.array([],dtype=bool)
         simulation_array_at_eval_days = simulation_array[:, evaluation_days]
         real_curve_at_eval_days = self.real_epicurve[evaluation_days]
         real_array = np.array([real_curve_at_eval_days for i in range(len(simulation_array_at_eval_days))])
         tolerance_array = np.zeros((len(simulation_array_at_eval_days),len(evaluation_days)))
-        for day, tol in enumerate(self.tolerances[1]):
+        for day, tol in enumerate(tolerances):
             tolerance_array[: , day] = np.isclose(simulation_array_at_eval_days[: , day], real_array[: , day],   rtol = tol/100)
-        if pbar:
+        if refine:
             pbar3 = tqdm(total=len(tolerance_array),colour='red')
-        for row in tolerance_array:
-            if pbar: 
+            for row in tolerance_array:
                 pbar3.update()
-            if all(row):
-                selection_vector = np.append(selection_vector, True)
+                if all(row):
+                    selection_vector = np.append(selection_vector, True)
+                else:
+                    selection_vector = np.append(selection_vector, False)
+            if any(selection_vector):
+                return selection_vector
             else:
-                selection_vector = np.append(selection_vector, False)
-        if any(selection_vector):
-            return selection_vector
+                tqdm.write('No simulation accepted')
+                sys.exit()
         else:
-            tqdm.write('No simulation accepted')
-            sys.exit()
+            for row in tolerance_array:
+                if all(row):
+                    selection_vector = np.append(selection_vector, True)
+                else:
+                    selection_vector = np.append(selection_vector, False)
+            return selection_vector
 
 
     # ============================================ #
