@@ -51,7 +51,7 @@ test.compute_and_draw_small_size_components_distributions(color='blue', s_max=40
 
 #### Run simulation for new users
 
-The run_me.py file can be used to launch a graphic interface helping new users to run their own simulations, with almost all customization options available.
+The **run_me.py** file can be used to launch a graphic interface helping new users to run their own simulations, with almost all customization options available.
 
 
 
