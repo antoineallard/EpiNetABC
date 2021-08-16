@@ -174,7 +174,6 @@ if __name__ == "__main__":
     refine_tolerance(raw_path, new_path, simulation_path, tol)
     config_dict = load_config_dict(folder_path)
     test = PostProd(config_dict)
-    print(test.path)
     test.generate_prior_posterior_parameter_distributions_figure()
     test.generate_ABC_figure(asym_tol=tol)
     test.compute_and_draw_small_size_components_distributions(color='blue', s_max=40, normalized=True, fig_name="refined_small_comp_distr")
