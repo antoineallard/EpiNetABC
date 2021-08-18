@@ -32,15 +32,15 @@ def get_epicurve(dataframe):
     return epicurve #, epicurve_dictionnary
 
 def refine_tolerance(raw_data_path, new_path, simulated_data_path, tolerances):
-        '''
-        Redefines windows of tolerance for the simulation and writes a new .txt containing only refined succesful simulations
+    '''
+    Redefines windows of tolerance for the simulation and writes a new .txt containing only refined succesful simulations
 
-        Params: raw_data_path(str): path to raw data, new_path(str): path where to save newly refined data, 
-                simulated_data_path(str): path to refined_data.txt, tolerances(dict): indicates new refined tolerances e.g: {30:(10,50), 45:(10,30)}  
-        '''
-        refined_results_path, refined_dataframe = multiple_asymmetric_selector(raw_data_path, new_path, simulated_data_path, tolerances)
-        refined_dataframe.to_csv(refined_results_path)
-        return tolerances
+    Params: raw_data_path(str): path to raw data, new_path(str): path where to save newly refined data,
+            simulated_data_path(str): path to refined_data.txt, tolerances(dict): indicates new refined tolerances e.g: {30:(10,50), 45:(10,30)}
+    '''
+    refined_results_path, refined_dataframe = multiple_asymmetric_selector(raw_data_path, new_path, simulated_data_path, tolerances)
+    refined_dataframe.to_csv(refined_results_path)
+    return tolerances
 
 
     
