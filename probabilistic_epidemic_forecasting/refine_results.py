@@ -138,19 +138,20 @@ class PostProd(Simulation):
 
     def set_S(self):
         try:
-            self.S = pd.read_csv(self.path+'/newly_refined_simulation_results.txt').iloc[: , -1]
+            self.S = pd.read_csv(self.new_path).iloc[: , -1]
         except:
             self.S = pd.read_csv(self.path+'/refined_simulation_results.txt').iloc[: , -1]
         self.S = self.S.to_numpy()
 
-    def __init__(self, config_dict):
+    def __init__(self, config_dict, new_path):
         super(PostProd,self).__init__(config_dict)
         self.path = config_dict['path']
+        self.new_path = new_path
         self.set_S()
 
     def reset_and_load_results_arrays(self):
         try:
-            self.refined_dataframe = pd.read_csv(self.path+'/newly_refined_simulation_results.txt').iloc[: , 1:]
+            self.refined_dataframe = pd.read_csv(self.new_path).iloc[: , 1:]
         except:
             self.refined_dataframe = pd.read_csv(self.path+'/refined_simulation_results.txt').iloc[: , 1:]
         super(PostProd,self).reset_and_load_results_arrays()
@@ -165,10 +166,10 @@ class PostProd(Simulation):
 
 
 if __name__ == "__main__":
-    folder_path = 'D:\STAGE\Epidemic_forecasting_data\simulation_2021-07-29-14_10_17'
+    folder_path = 'D:\STAGE\Epidemic_forecasting_data\simulation_2021-08-06-15_43_44'
     raw_path = '../Epidemic_forecasting_data/combined_database.txt'
     simulation_path = folder_path+'/refined_simulation_results.txt'
-    new_path = folder_path+'/newly_refined_simulation_results.txt'
+    new_path = folder_path+'/haha_refined_simulation_results.txt'
     tol = {50:(45,30),70:(45,30)}
 
     refine_tolerance(raw_path, new_path, simulation_path, tol)
