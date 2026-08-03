@@ -5,7 +5,7 @@ File containing many useful functions that couldn't find a family
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.transforms as transforms
-from numpy.lib.type_check import real
+# from numpy.lib.type_check import real
 import seaborn as sns
 import pandas as pd
 import matplotlib.dates as mdates
@@ -59,8 +59,8 @@ def draw_prior_posterior_distributions(prior_configuration_array, posterior_conf
     for index, param in enumerate(param_names):
         prior_distr, post_distr = prior_configuration_array[:, index], posterior_configuration_array[:, index]
         medians = [np.median(prior_distr), np.median(post_distr)]
-        sns.kdeplot(prior_distr, shade=True, ax=ax[0, index], cut=0, alpha=0.50, color=colors[index])
-        sns.kdeplot(post_distr, shade=True, ax=ax[1, index], cut=0, color=colors[index])
+        sns.kdeplot(prior_distr, fill=True, ax=ax[0, index], cut=0, alpha=0.50, color=colors[index])
+        sns.kdeplot(post_distr, fill=True, ax=ax[1, index], cut=0, color=colors[index])
         ax[0, index].set_title(param, fontsize=20)
         for _index, median in enumerate(medians):
             ax[_index, index].axvline(x=median, linestyle='--', color='grey')
@@ -75,7 +75,7 @@ def draw_tolerance_windows(tolerances, real_epicurve):
     Params: tolerances(list): all windows of tolerances e.g [[30],[15]] meaning one evaluation at day 30 with 15% relative tolerance
     '''
     for i in range(len(tolerances[0])):
-        plt.errorbar(tolerances[0][i]-1, real_epicurve[tolerances[0][i]-1], yerr=0.01 * tolerances[1][i] * real_epicurve[tolerances[0][i]-1], 
+        plt.errorbar(tolerances[0][i]-1, real_epicurve[tolerances[0][i]-1], yerr=0.01 * tolerances[1][i] * real_epicurve[tolerances[0][i]-1],
                         ecolor='green', alpha=0.5, elinewidth=2, fmt='none', barsabove=True, capsize=3)
 
 def draw_asymmetric_tolerance_windows(tolerances, real_epicurve):
@@ -86,8 +86,8 @@ def draw_asymmetric_tolerance_windows(tolerances, real_epicurve):
     '''
     for i in tolerances:
         down = real_epicurve[i-1]*(0.01 * tolerances[i][0] )   # -1 because days are counted from 0
-        up =  real_epicurve[i-1] * (0.01 * tolerances[i][1])   # idem    
-        plt.errorbar(i-1, real_epicurve[i-1], yerr=([down],[up]), 
+        up =  real_epicurve[i-1] * (0.01 * tolerances[i][1])   # idem
+        plt.errorbar(i-1, real_epicurve[i-1], yerr=([down],[up]),
                         ecolor='green', alpha=0.5, elinewidth=2, fmt='none', barsabove=True, capsize=3)
 
 def draw_ABC_figure(simulation_array, config_array, real_epicurve, param_names, max_time, tolerances, N_simul, asym_tol=False):
@@ -116,14 +116,14 @@ def draw_ABC_figure(simulation_array, config_array, real_epicurve, param_names, 
     for index, param in enumerate(param_names):
         fig_ax_param = fig.add_subplot(gs[1, index])
         param_post_distr = np.array(config_array[:, index], dtype=float)
-        sns.kdeplot(param_post_distr, shade=True, cut=0, ax=fig_ax_param, color=colors[index])
+        sns.kdeplot(param_post_distr, fill=True, cut=0, ax=fig_ax_param, color=colors[index])
         sns.rugplot(param_post_distr, ax=fig_ax_param, color='grey')
         fig_ax_param.set_xlabel(param)
 
 def relaxation_method(func, u_0=None):
     '''
     Relaxation algorithm to find roots of function
-    Params: func: python functions (most likely the same function with different parameters), 
+    Params: func: python functions (most likely the same function with different parameters),
             u_0: contains initial value
     Returns: a root of func
     '''
@@ -137,7 +137,7 @@ def relaxation_method(func, u_0=None):
 def relaxation_for_arrays(func, u_0=None):
     '''
     Relaxation algorithm to find root of function for multiple functions
-    Params: func: python functions (most likely the same function with different parameters), 
+    Params: func: python functions (most likely the same function with different parameters),
             u_0(array): contains all initial values
     Returns: a root of func
     '''
@@ -202,7 +202,7 @@ def find_k_fast(array):
     m = fast_factorial(len(array))
     permutations = 1
     permutations *= fast_factorial(np.count_nonzero(array==array[0]))
-    array_copy = array 
+    array_copy = array
     to_remove = array_copy[0]
     compteur = 0
     for i, value in enumerate(array_copy):
@@ -211,7 +211,7 @@ def find_k_fast(array):
             compteur += 1
     while len(array) >= 1:
         permutations *= fast_factorial(np.count_nonzero(array==array[0]))
-        array_copy = array 
+        array_copy = array
         to_remove = array_copy[0]
         compteur = 0
         for i, value in enumerate(array_copy):
