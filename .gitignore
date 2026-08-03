@@ -12,6 +12,7 @@ refine_results_NBinom_default_p0.py
 run_simulations_NBinom_custom_p0.py
 refine_results_NBinom_custom_p0.py
 
+*.pdf
 
 # Created by https://www.toptal.com/developers/gitignore/api/python
 # Edit at https://www.toptal.com/developers/gitignore?templates=python
