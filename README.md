@@ -20,7 +20,7 @@ uv run refine-results.py
 uv run refine-results-for-sensitivity-analysis.py
 ```
 
-Further details can be found in the previous [README](https://github.com/antoineallard/EpiNetABC/blob/main/README-old.md) of this project.
+Further details can be found in the previous [README](https://github.com/antoineallard/EpiNetABC/blob/main/README2.md) of this project.
 
 **Reference**<br>
 Network epidemiology of Ebola epidemics<br>
