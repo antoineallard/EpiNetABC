@@ -20,6 +20,8 @@ uv run refine-results.py
 uv run refine-results-for-sensitivity-analysis.py
 ```
 
+Further details can be found in the previous [README]() of this project.
+
 **Reference**<br>
 Network epidemiology of Ebola epidemics<br>
 L. Hébert-Dufresne, J.-G. Young, J. Bedson, L. Skrip, D. Pedi, M. F. Jalloh, B. Raulier, O. Lapointe-Gagné, A. Jambai, A. Allard and B. M. Althouse<br>
