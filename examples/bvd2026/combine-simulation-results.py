@@ -87,7 +87,7 @@ def merge_config(
 if __name__ == "__main__":
     # Same set of simulation directories as before, just found with
     # pathlib instead of the glob module.
-    dirs = list(Path("raw-results").glob("simulations_bdbv2026_NBinom_default_p0_*"))
+    dirs = list(Path("raw-results").glob("simulations_NBinom_default_p0_*"))
 
     merged_results = merge_files(dirs)
     print(f"Merged {len(dirs)} directories' results into {merged_results}")
@@ -96,7 +96,7 @@ if __name__ == "__main__":
         dirs,
         overrides={
             "path": "results",
-            "data_path": "data/confirmed-cases.csv",
+            "data_path": "data/bvd2026-confirmed-cases.csv",
             "folder_path": "",
             "folder_name": "",
         },

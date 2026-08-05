@@ -18,8 +18,8 @@ refine_tolerance(raw_path, new_path + suffix + '.txt', simulation_path, tol)
 config_dict = load_config_dict(folder_path)
 postprod = PostProd(config_dict, new_path + suffix + '.txt')
 # postprod.refined_dataframe = pd.read_csv(new_path + suffix + '.txt').iloc[: , 1:]
-postprod.compute_and_draw_small_size_components_distributions(color='blue', s_max=100, normalized=True, fig_name="ecd2014-abc-small-components" + suffix)
-os.remove(folder_path + '/' + "ecd2014-abc-small-components" + suffix + '.png')
+postprod.compute_and_draw_small_size_components_distributions(color='blue', s_max=100, normalized=True, fig_name="evd2014-abc-small-components" + suffix)
+os.remove(folder_path + '/' + "evd2014-abc-small-components" + suffix + '.png')
 print("")
 
 
@@ -30,8 +30,8 @@ refine_tolerance(raw_path, new_path + suffix + '.txt', simulation_path, tol)
 config_dict = load_config_dict(folder_path)
 postprod = PostProd(config_dict, new_path + suffix + '.txt')
 # postprod.refined_dataframe = pd.read_csv(new_path + suffix + '.txt').iloc[: , 1:]
-postprod.compute_and_draw_small_size_components_distributions(color='blue', s_max=100, normalized=True, fig_name="ecd2014-abc-small-components" + suffix)
-os.remove(folder_path + '/' + "ecd2014-abc-small-components" + suffix + '.png')
+postprod.compute_and_draw_small_size_components_distributions(color='blue', s_max=100, normalized=True, fig_name="evd2014-abc-small-components" + suffix)
+os.remove(folder_path + '/' + "evd2014-abc-small-components" + suffix + '.png')
 print("")
 
 
@@ -43,8 +43,8 @@ refine_tolerance(raw_path, new_path + suffix + '.txt', simulation_path, tol)
 config_dict = load_config_dict(folder_path)
 postprod = PostProd(config_dict, new_path + suffix + '.txt')
 # postprod.refined_dataframe = pd.read_csv(new_path + suffix + '.txt').iloc[: , 1:]
-postprod.compute_and_draw_small_size_components_distributions(color='blue', s_max=100, normalized=True, fig_name="ecd2014-abc-small-components" + suffix)
-os.remove(folder_path + '/' + "ecd2014-abc-small-components" + suffix + '.png')
+postprod.compute_and_draw_small_size_components_distributions(color='blue', s_max=100, normalized=True, fig_name="evd2014-abc-small-components" + suffix)
+os.remove(folder_path + '/' + "evd2014-abc-small-components" + suffix + '.png')
 print("")
 
 
@@ -55,8 +55,8 @@ refine_tolerance(raw_path, new_path + suffix + '.txt', simulation_path, tol)
 config_dict = load_config_dict(folder_path)
 postprod = PostProd(config_dict, new_path + suffix + '.txt')
 # postprod.refined_dataframe = pd.read_csv(new_path + suffix + '.txt').iloc[: , 1:]
-postprod.compute_and_draw_small_size_components_distributions(color='blue', s_max=100, normalized=True, fig_name="ecd2014-abc-small-components" + suffix)
-os.remove(folder_path + '/' + "ecd2014-abc-small-components" + suffix + '.png')
+postprod.compute_and_draw_small_size_components_distributions(color='blue', s_max=100, normalized=True, fig_name="evd2014-abc-small-components" + suffix)
+os.remove(folder_path + '/' + "evd2014-abc-small-components" + suffix + '.png')
 print("")
 
 
@@ -67,8 +67,8 @@ refine_tolerance(raw_path, new_path + suffix + '.txt', simulation_path, tol)
 config_dict = load_config_dict(folder_path)
 postprod = PostProd(config_dict, new_path + suffix + '.txt')
 # postprod.refined_dataframe = pd.read_csv(new_path + suffix + '.txt').iloc[: , 1:]
-postprod.compute_and_draw_small_size_components_distributions(color='blue', s_max=100, normalized=True, fig_name="ecd2014-abc-small-components" + suffix)
-os.remove(folder_path + '/' + "ecd2014-abc-small-components" + suffix + '.png')
+postprod.compute_and_draw_small_size_components_distributions(color='blue', s_max=100, normalized=True, fig_name="evd2014-abc-small-components" + suffix)
+os.remove(folder_path + '/' + "evd2014-abc-small-components" + suffix + '.png')
 print("")
 
 
@@ -79,8 +79,8 @@ refine_tolerance(raw_path, new_path + suffix + '.txt', simulation_path, tol)
 config_dict = load_config_dict(folder_path)
 postprod = PostProd(config_dict, new_path + suffix + '.txt')
 # postprod.refined_dataframe = pd.read_csv(new_path + suffix + '.txt').iloc[: , 1:]
-postprod.compute_and_draw_small_size_components_distributions(color='blue', s_max=100, normalized=True, fig_name="ecd2014-abc-small-components" + suffix)
-os.remove(folder_path + '/' + "ecd2014-abc-small-components" + suffix + '.png')
+postprod.compute_and_draw_small_size_components_distributions(color='blue', s_max=100, normalized=True, fig_name="evd2014-abc-small-components" + suffix)
+os.remove(folder_path + '/' + "evd2014-abc-small-components" + suffix + '.png')
 print("")
 
 
@@ -91,8 +91,8 @@ refine_tolerance(raw_path, new_path + suffix + '.txt', simulation_path, tol)
 config_dict = load_config_dict(folder_path)
 postprod = PostProd(config_dict, new_path + suffix + '.txt')
 # postprod.refined_dataframe = pd.read_csv(new_path + suffix + '.txt').iloc[: , 1:]
-postprod.compute_and_draw_small_size_components_distributions(color='blue', s_max=100, normalized=True, fig_name="ecd2014-abc-small-components" + suffix)
-os.remove(folder_path + '/' + "ecd2014-abc-small-components" + suffix + '.png')
+postprod.compute_and_draw_small_size_components_distributions(color='blue', s_max=100, normalized=True, fig_name="evd2014-abc-small-components" + suffix)
+os.remove(folder_path + '/' + "evd2014-abc-small-components" + suffix + '.png')
 print("")
 
 
@@ -103,6 +103,6 @@ refine_tolerance(raw_path, new_path + suffix + '.txt', simulation_path, tol)
 config_dict = load_config_dict(folder_path)
 postprod = PostProd(config_dict, new_path + suffix + '.txt')
 # postprod.refined_dataframe = pd.read_csv(new_path + suffix + '.txt').iloc[: , 1:]
-postprod.compute_and_draw_small_size_components_distributions(color='blue', s_max=100, normalized=True, fig_name="ecd2014-abc-small-components" + suffix)
-os.remove(folder_path + '/' + "ecd2014-abc-small-components" + suffix + '.png')
+postprod.compute_and_draw_small_size_components_distributions(color='blue', s_max=100, normalized=True, fig_name="evd2014-abc-small-components" + suffix)
+os.remove(folder_path + '/' + "evd2014-abc-small-components" + suffix + '.png')
 print("")

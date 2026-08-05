@@ -31,7 +31,7 @@ config_dict = {'param_A': {'distribution': 'uniform',              # R0 paramete
                'excess_outward_degree_distributions': 'NBinom',    # distribution of the number of secondary infections
                'custom_p0': None,                                  # p0 will be fixed automatically
                'tolerances': [[70],[30]],                          # rough window of tolerance [[day,day,day...],[tol,tol,tol...]]
-               'data_path': "data/confirmed-cases.csv",
+               'data_path': "data/bvd2026-confirmed-cases.csv",
                'folder_path': 'raw-results/',
                'folder_name': '',
                'notes': ''}
@@ -39,7 +39,7 @@ config_dict = {'param_A': {'distribution': 'uniform',              # R0 paramete
 
 for i in range(352):
 
-    folder_name = 'simulations_bdbv2026_NBinom_default_p0_{:03d}'.format(i)
+    folder_name = 'simulations_NBinom_default_p0_{:03d}'.format(i)
 
     if not os.path.isdir(config_dict['folder_path'] + folder_name):
 
