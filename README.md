@@ -5,13 +5,20 @@ Python code for early epidemic parameters inference using Approximate Bayesian C
 This code was primarily used to infer the epidemic parameters associated with the 2014-2016 Ebola Virus Disease (EVD) epidemic in Sierra Leone and the 2026 Bundibugyo Virus Disease (BVD) in the Democratic Republic of the Congo.
 See the `examples` directory for further details.
 
-To rerun the simulations
+To rerun the simulations for BVD
 ```zsh
 # Set up the Python environment
 uv sync
 
+# Download the BVD database
+git clone git@github.com:INRB-UMIE/BDBV2026-Data.git
+
+# Extract incidence data
+cd examples/bvd2026/data
+uv run import-data.py  # Set the BASE_DIR variable accordingly
+
 # Run the simulations
-cd examples/<evd2014 or bvd2026>
+cd ..
 uv run run-simulations.py
 
 # Compile the results
