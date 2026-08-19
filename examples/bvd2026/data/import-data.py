@@ -8,7 +8,7 @@ BASE_DIR = Path("../../../../BDBV2026-Data")
 
 
 INPUT_FILE = BASE_DIR / "data" / "insp_sitrep" / "processed" / "insp_sitrep__national_cumulative_confirmed_cases__daily.csv"
-OUTPUT_FILE = BASE_DIR / "bvd2026-confirmed-cases.csv"
+OUTPUT_FILE = Path("bvd2026-confirmed-cases.csv")
 
 df = pd.read_csv(INPUT_FILE)
 
