@@ -12,7 +12,7 @@ new_path = folder_path + '/bvd2026-abc-trajectories'
 
 
 suffix = '-sensitivity-analysis-every-45-days-error-30'
-tol = {45:(30,30), 70:(30,30)}
+tol = {45:(30,30), 90:(30,30)}
 
 refine_tolerance(raw_path, new_path + suffix + '.txt', simulation_path, tol)
 config_dict = load_config_dict(folder_path)
@@ -24,7 +24,7 @@ print("")
 
 
 suffix = '-sensitivity-analysis-every-45-days-error-15'
-tol = {45:(15,15), 70:(15,15)}
+tol = {45:(15,15), 90:(15,15)}
 
 refine_tolerance(raw_path, new_path + suffix + '.txt', simulation_path, tol)
 config_dict = load_config_dict(folder_path)
@@ -37,7 +37,7 @@ print("")
 
 
 suffix = '-sensitivity-analysis-every-30-days-error-30'
-tol = {30:(30,30), 60:(30,30), 70:(30,30)}
+tol = {30:(30,30), 60:(30,30), 90:(30,30)}
 refine_tolerance(raw_path, new_path + suffix + '.txt', simulation_path, tol)
 config_dict = load_config_dict(folder_path)
 postprod = PostProd(config_dict, new_path + suffix + '.txt')
@@ -48,7 +48,7 @@ print("")
 
 
 suffix = '-sensitivity-analysis-every-30-days-error-15'
-tol = {30:(15,15), 60:(15,15), 70:(15,15)}
+tol = {30:(15,15), 60:(15,15), 90:(15,15)}
 
 refine_tolerance(raw_path, new_path + suffix + '.txt', simulation_path, tol)
 config_dict = load_config_dict(folder_path)
@@ -60,7 +60,7 @@ print("")
 
 
 suffix = '-sensitivity-analysis-every-15-days-error-30'
-tol = {15:(30,30), 30:(30,30), 45:(30,30), 60:(30,30), 70:(30,30)}
+tol = {15:(30,30), 30:(30,30), 45:(30,30), 60:(30,30), 75:(30,30), 90:(30,30)}
 
 refine_tolerance(raw_path, new_path + suffix + '.txt', simulation_path, tol)
 config_dict = load_config_dict(folder_path)
@@ -72,7 +72,7 @@ print("")
 
 
 suffix = '-sensitivity-analysis-every-15-days-error-15'
-tol = {15:(15,15), 30:(15,15), 45:(15,15), 60:(15,15), 70:(15,15)}
+tol = {15:(15,15), 30:(15,15), 45:(15,15), 60:(15,15), 75:(15,15), 90:(15,15)}
 
 refine_tolerance(raw_path, new_path + suffix + '.txt', simulation_path, tol)
 config_dict = load_config_dict(folder_path)
@@ -84,7 +84,7 @@ print("")
 
 
 suffix = '-sensitivity-analysis-every-10-days-error-30'
-tol = {10:(30,30), 20:(30,30), 30:(30,30), 40:(30,30), 50:(30,30), 60:(30,30), 70:(30,30)}
+tol = {10:(30,30), 20:(30,30), 30:(30,30), 40:(30,30), 50:(30,30), 60:(30,30), 70:(30,30), 80:(30,30), 90:(30,30)}
 
 refine_tolerance(raw_path, new_path + suffix + '.txt', simulation_path, tol)
 config_dict = load_config_dict(folder_path)
@@ -96,7 +96,7 @@ print("")
 
 
 suffix = '-sensitivity-analysis-every-10-days-error-15'
-tol = {10:(15,15), 20:(15,15), 30:(15,15), 40:(15,15), 50:(15,15), 60:(15,15), 70:(15,15)}
+tol = {10:(15,15), 20:(15,15), 30:(15,15), 40:(15,15), 50:(15,15), 60:(15,15), 70:(15,15), 80:(15,15), 90:(15,15)}
 
 refine_tolerance(raw_path, new_path + suffix + '.txt', simulation_path, tol)
 config_dict = load_config_dict(folder_path)

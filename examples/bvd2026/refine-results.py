@@ -8,7 +8,7 @@ folder_path = 'results'
 raw_path = "data/bvd2026-confirmed-cases.csv"
 simulation_path = folder_path + '/refined_simulation_results.txt'
 new_path = folder_path + '/bvd2026-abc-trajectories.txt'
-tol = {15:(30,30), 30:(30,30), 45:(30,30), 60:(30,30), 70:(30,30)}
+tol = {15:(30,30), 30:(30,30), 45:(30,30), 60:(30,30), 75:(30,30), 90:(30,30)}
 
 refine_tolerance(raw_path, new_path, simulation_path, tol)
 config_dict = load_config_dict(folder_path)

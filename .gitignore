@@ -7,6 +7,8 @@ test40.txt
 text50.txt
 test60.txt
 
+bvd2026-70days
+
 run_simulations_NBinom_default_p0.py
 refine_results_NBinom_default_p0.py
 run_simulations_NBinom_custom_p0.py
